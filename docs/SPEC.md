@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Verze specifikace | 1.7 (krok 1c hotov – upřesněn výpočet skóre disciplíny) |
+| Verze specifikace | 1.8 (návrh přehledů a grafů podle období – čeká na OK) |
 | Stav | Schváleno – architektura, pravidla disciplíny, automatické follow-upy |
 | Vlastník | manageTOGETHER s.r.o. |
 
@@ -405,6 +405,53 @@ Patří do **fáze 3**, kterou to zvětší odhadem o třetinu.
 - Týdenní automatický report pro manažera.
 - Export do Excelu a PDF.
 
+### 6.12.1 Přehledy a grafy podle období (NÁVRH – čeká na OK, Q48–Q51)
+Požadavek zadavatele (2026-12-06): grafy a měření **za den, týden, měsíc, čtvrtletí a rok**.
+Část reportů z fáze 5 tím přesouváme dopředu – vše, co jde spočítat z dat, která už aplikace má.
+
+**Období:** Dnes · Tento týden · Tento měsíc · Toto čtvrtletí · Tento rok, šipkami i minulá období
+(minulý týden, minulý měsíc…). Týden pondělí–neděle, čtvrtletí podle kalendáře (Q1 = leden–březen),
+vše v pražském čase a s pracovními dny ČR. U každého čísla **porovnání s minulým obdobím** (▲ +12 %)
+a, až budou data, **se stejným obdobím loni** (Q49).
+
+**Čísla (dlaždice nahoře):**
+- Aktivity: hovory (z toho dovoláno), schůzky, e-maily, nabídky, doporučení – **proti cíli za období**.
+  Cíl za období se odvodí z týdenního: týdenní cíl × pracovní dny v období ÷ 5 (Q50).
+- Obchody: nové, vyhrané (počet a **měsíční hodnota**), prohrané, **úspěšnost** (vyhrané ÷ uzavřené),
+  průměrná doba od založení do výhry, hodnota otevřených obchodů.
+- Disciplína: průměrné skóre za období, úkoly po termínu.
+
+**Grafy:**
+1. **Aktivity v čase** – sloupce podle typu, čára = cíl. Rozpad podle období: týden po dnech, měsíc po dnech,
+   čtvrtletí po týdnech, rok po měsících.
+2. **Trychtýř obchodů** – kolik obchodů a jaká hodnota je v každé fázi.
+3. **Vyhrané obchody v čase** – měsíční hodnota vyhraných obchodů (sloupce) a úspěšnost (čára).
+4. **Důvody proher** – které důvody se opakují.
+5. **Skóre disciplíny v čase** – čára po dnech / týdnech; historie se začne ukládat od nasazení (denní snímek
+   v 17:00, krok 1d), zpětně ji dopočítat nejde.
+6. **Srovnání obchodníků** – aktivity a skóre vedle sebe (základ žebříčku B5).
+
+**Kde:** nová položka menu **Přehledy** (mezi Obchody a Tým). Obchodník vidí sebe, manažer přepíná
+obchodníka / celý tým. Na „Můj den“ přibude malý graf „tento týden po dnech“.
+**Kdo co vidí (Q48, návrh):** aktivity a skóre všech vidí každý (stejně jako Tým v 6.4.1);
+**peníze** (hodnota vyhraných a otevřených obchodů) jen vlastník a manažeři – v souladu s 5.1.
+Na telefonu se grafy skládají pod sebe, dlaždice ve dvou sloupcích.
+
+**Později (zůstává ve fázi 2–5):** končící závazky (2), odeslané a přijaté nabídky (3), provize (5),
+export do Excelu a PDF (5), automatický týdenní report e-mailem (1d / 5).
+
+**Dopad:**
+- *Databáze:* žádná změna stávajících tabulek; čísla se počítají z aktivit, obchodů a historie fází.
+  Nová tabulka `discipline_snapshots` (denní skóre na obchodníka) a indexy pro rychlé dotazy podle data.
+  Jen přidání (migrace bez rizika pro data).
+- *Moduly:* nový modul `reports` (jen čte, nic nemění); výpočet období a cílů za období v `packages/domain`
+  (čisté funkce s testy – použijí je i ranní a večerní přehledy z 1d); nová stránka ve webu.
+  Grafy přes knihovnu `@mantine/charts` (stejná rodina jako současné UI, verze 9.8.2).
+- *Odhad:* **~4 pracovní dny** (období a cíle 1 den, API 1 den, stránka a grafy 1,5 dne, testy a ladění na
+  telefonu 0,5 dne). Graf skóre v čase se naplní až po kroku 1d.
+- *Zařazení (Q51, návrh):* **krok 1e hned po 1d** – 1d přidá plánovač (denní snímky skóre) a ranní/večerní
+  přehledy, které použijí stejné výpočty období.
+
 ### 6.13 Napojení na stávající CRM / backoffice
 - Stávající CRM: **[DOPLNIT název + odkaz na API dokumentaci, pokud existuje]**.
 - Úkoly pro backoffice (přenos čísel, dodatky, aktivace SIM…) se předávají do CRM.
@@ -523,6 +570,10 @@ manageTOGETHER s.r.o. Formuláře šablony zatím nikam neodesílají – napoj�
 | Q35 | Testovací verze na internetu (cloud, HTTPS)? | **Ano** – potřeba účet Hetzner (zadavatel) a doména. |
 | Q36 | Doména pro aplikaci: `app.<doména>` a `test.<doména>` – vlastníte `managetogether.cz`? | Návrh přijat; ověřit, že doménu vlastníte a máte přístup k DNS. |
 | Q37 | Ikona aplikace – varianta A/B/C/D? | – Barvy převzaty z loga manageTOGETHER (červená `#E60000`, šedá `#C1C1C1`); ikona zatím dočasná červená „mt SALES“. |
+| Q48 | Přehledy (6.12.1): aktivity a skóre vidí všichni, peníze jen vlastník a manažeři? | – návrh: ano |
+| Q49 | Přehledy: porovnávat s minulým obdobím i se stejným obdobím loni? | – návrh: obojí |
+| Q50 | Přehledy: cíle za měsíc/čtvrtletí/rok odvodit z týdenních? Chcete navíc finanční cíl (hodnota vyhraných obchodů za měsíc)? | – návrh: odvodit; finanční cíl přidat |
+| Q51 | Přehledy: kdy? | – návrh: krok 1e hned po 1d |
 
 ## 10. Podklady od zadavatele
 
@@ -546,6 +597,7 @@ Všechny podklady (ceníky, vzory, provize, TV programy, loga, manuály, reporty
 | Datum | Verze | Změna |
 |---|---|---|
 | 2026-11-23 | 0.1 | Výchozí zadání |
+| 2026-12-06 | 1.8 | Návrh 6.12.1: přehledy a grafy za den / týden / měsíc / čtvrtletí / rok (Q48–Q51) |
 | 2026-12-06 | 1.7 | Krok 1c hotov; upřesněno, jak se počítá skóre disciplíny a jak jsou postavená pravidla 6.4.1 (bez změny zadání) |
 | 2026-12-05 | 1.6 | Schváleno: weby obchodníků (Q44–Q47), osobní domény ve vlastnictví firmy s jedním M365 (Q41, Q43); tvar adresy – doporučení (Q42) |
 | 2026-12-05 | 1.5 | Weby obchodníků (6.16): šablona + napojení poptávek, doporučení a recenzí na mtSALES |
