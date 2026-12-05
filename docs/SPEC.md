@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Verze specifikace | 1.3 (doména pro komunikaci k nabídkám) |
+| Verze specifikace | 1.4 (osobní domény obchodníků) |
 | Stav | Schváleno – architektura, pravidla disciplíny, automatické follow-upy |
 | Vlastník | manageTOGETHER s.r.o. |
 
@@ -275,6 +275,20 @@ O víkendech a svátcích se neposílá nic (viz 6.4).
     - **automatické follow-upy (6.7.1)** v této variantě nejdou odeslat samy: aplikace v daný den připomene
       a připraví text, obchodník odešle jedním klikem; když přijde odpověď (přeposlaná), sekvence se zastaví.
     - Přechod na C nebo A později nic nerozbije – mění se jen adaptér `MailProvider`.
+  - **E – osobní doména každého obchodníka (NÁVRH zadavatele, čeká na upřesnění Q41–Q43):** např. `dominik-kral.cz`
+    – stejná doména jako osobní web obchodníka (leady z webů, B6) → jednotná osobní značka.
+    - **Technicky (doporučeno):** jeden Microsoft 365 účet manageTOGETHER, do něj přidané všechny domény
+      obchodníků; každý má schránku na své doméně. Správcem jste vy → plná automatika jako ve variantě A
+      (odesílání z aplikace, automatické follow-upy, odpovědi do aplikace + kopie do @vodafone.com).
+      Jedno napojení aplikace pro všechny domény. Náklady: doména cca 200–300 Kč/rok + schránka cca 4–6 €/měsíc.
+    - **Adresa:** nedoporučeno `vodafone@…` – slovo Vodafone v adrese může porušovat pravidla značky pro partnery
+      a zákazníkům i spamovým filtrům připomíná podvodný e-mail. Doporučeno `dominik@dominik-kral.cz` nebo
+      `obchod@dominik-kral.cz`, v podpisu „Partner Vodafone Business“.
+    - **Vlastnictví:** domény a schránky by měla vlastnit firma (kontinuita při odchodu obchodníka, GDPR –
+      firma je správce údajů zákazníků); při odchodu se schránka přesměruje na nástupce.
+    - Každá doména potřebuje DNS záznamy SPF, DKIM, DMARC (Claude připraví).
+    - **Dopad na aplikaci:** u uživatele se nastaví jeho e-mailová adresa pro komunikaci; jinak beze změny
+      (stejný adaptér M365). Fáze 3.
   - **Dopad:** modul `email` – adaptér `MailProvider` má implementace „vlastní M365“ a „BCC/přeposlání“
     (příjem přes webhook / sdílenou schránku); DB: e-mailové zprávy, osobní BCC adresy. Fáze 3, odhad +2–3 dny
     oproti původnímu plánu.
@@ -454,6 +468,9 @@ Patří do **fáze 3**, kterou to zvětší odhadem o třetinu.
 | Q38 | Smí obchodník psát zákazníkům z jiné adresy než @vodafone.com? | Pravděpodobně ne – nabídky jsou pod značkou Vodafone Business s @vodafone.com → doporučena varianta D, souběžně dotaz C. |
 | Q39 | Máte vlastní doménu (`managetogether.cz`) a e-mail na ní? Chcete ho pro aplikaci zřídit (varianta A)? | – Zadavatel zvažuje samostatnou doménu pro komunikaci k nabídkám (např. `firemni-reseni.cz`); doporučení v 6.7 A. |
 | Q40 | Zkusit požádat Vodafone IT o přístup aplikace ke schránkám (varianta C)? | – |
+| Q41 | Osobní domény (E): kdo je bude vlastnit – firma, nebo obchodník? | – (doporučeno firma) |
+| Q42 | Osobní domény (E): tvar adresy – `jmeno@jmeno-prijmeni.cz` místo `vodafone@…`? | – |
+| Q43 | Osobní domény (E): poskytovatel e-mailu – jeden Microsoft 365 pro všechny domény? | – (doporučeno) |
 | Q35 | Testovací verze na internetu (cloud, HTTPS)? | **Ano** – potřeba účet Hetzner (zadavatel) a doména. |
 | Q36 | Doména pro aplikaci: `app.<doména>` a `test.<doména>` – vlastníte `managetogether.cz`? | Návrh přijat; ověřit, že doménu vlastníte a máte přístup k DNS. |
 | Q37 | Ikona aplikace – varianta A/B/C/D? | – Barvy převzaty z loga manageTOGETHER (červená `#E60000`, šedá `#C1C1C1`); ikona zatím dočasná červená „mt SALES“. |
@@ -480,6 +497,7 @@ Všechny podklady (ceníky, vzory, provize, TV programy, loga, manuály, reporty
 | Datum | Verze | Změna |
 |---|---|---|
 | 2026-11-23 | 0.1 | Výchozí zadání |
+| 2026-12-05 | 1.4 | E-mail: návrh zadavatele – osobní doména každého obchodníka (varianta E), doporučení a otázky Q41–Q43 |
 | 2026-12-05 | 1.3 | Doména pro e-maily k nabídkám: doporučení (subdoména managetogether.cz) |
 | 2026-12-05 | 1.2 | E-mail: varianta D bez správce Vodafonu (koncept v Outlooku + skrytá kopie do mtSALES); vzor nabídky dodán (6.8) |
 | 2026-12-05 | 1.1 | E-mail: schránky @vodafone.com spravuje Vodafone (Q34) → návrh variant A/B/C (6.7) |
