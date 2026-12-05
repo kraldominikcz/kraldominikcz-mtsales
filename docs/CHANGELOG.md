@@ -4,6 +4,27 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), verzová
 
 ## [Unreleased]
 
+### Přidáno – krok 1c: obchody, aktivity, úkoly, disciplína
+- **Obchody (pipeline):** kanban s přetahováním mezi fázemi a seznam (na telefonu seznam po fázích); manažer
+  přepíná Moje / Všechny. Výchozí fáze Lead → Kontaktován → Schůzka → Nabídka odeslána → Vyjednávání →
+  Vyhráno / Prohráno. Měsíční hodnota z produktů (kategorie, název/tarif, počet, cena za kus).
+- **Detail obchodu:** posun fáze, výhra, prohra s důvodem a poznámkou, produkty, další krok, historie fází,
+  úprava názvu a očekávaného uzavření.
+- **Pravidla disciplíny (SPEC 6.4.1):** posun vpřed jen se zapsanou aktivitou od posledního posunu; výhra jen
+  s produkty; prohra jen s důvodem; otevřený obchod má vždy další krok (poslední krok nejde splnit bez
+  naplánování dalšího); „Nejdřív dořeš“ – víc než N úkolů po termínu blokuje nové obchody.
+- **Aktivity:** hovor (výsledek, délka), schůzka, e-mail, nabídka, doporučení, poznámka; volitelně rovnou další
+  krok. Historie firmy na časové ose; kolega bez oprávnění vidí jen datum poslední aktivity.
+- **Úkoly:** ruční úkoly k firmě nebo obchodu, zaškrtnutí = hotovo, po termínu červeně.
+- **Můj den:** skóre disciplíny s rozpadem, týdenní cíle (hovory, schůzky, nabídky), úkoly po termínu / dnes /
+  příštích 7 dní.
+- **Tým:** skóre a týdenní plnění všech obchodníků (vidí všichni).
+- **Nastavení (manažer):** fáze (pořadí, přejmenování, vypnutí), důvody prohry, limit „Nejdřív dořeš“,
+  výchozí a individuální týdenní cíle.
+- Předání zákazníka kolegovi převede i otevřené obchody a úkoly.
+- Migrace `0004_pipeline_activities_tasks` (nové tabulky) a `0005_seed_pipeline_defaults` (výchozí fáze,
+  důvody prohry, nastavení) – bez zásahu do stávajících dat.
+
 ### Přidáno – krok 1b: zákazníci, kontakty, služby
 - **Zákazníci:** seznam (moji / všichni, hledání bez diakritiky podle názvu, IČO a města, počet SIM, měsíční
   útrata, nejbližší konec závazku), přidání firmy **podle IČO nebo názvu z ARES** (adresa, právní forma, DIČ,

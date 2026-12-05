@@ -95,11 +95,11 @@ Každý modul (oblast ze SPEC) je samostatný celek:
 | `auth`, `users` | 1 | users, user_roles, sessions, devices |
 | `customers` | 1 | companies, contacts, company_persons, company_shareholders (ARES) |
 | `services` | 1 | services (SIM/číslo, internet, TV, ostatní; operátor vč. konkurence) |
-| `pipeline` | 1 | pipelines, stages, deals, deal_items, deal_stage_history |
+| `pipeline` | 1 | pipeline_stages, lost_reasons, deals, deal_items, deal_stage_history |
 | `activities` | 1 | activities (hovor, e-mail, schůzka, poznámka, systémová) |
 | `calls` | 1 | call_attempts (stav „čeká na zápis“) |
-| `tasks` | 1 | tasks, task_escalations |
-| `discipline` | 1 | activity_targets, discipline_scores (denní snímky) |
+| `tasks` | 1 | tasks (eskalace jako `escalated_at`, krok 1d) |
+| `discipline` | 1 | activity_targets, app_settings; skóre se počítá při zobrazení (snímky pro týdenní souhrn v 1d) |
 | `notifications` | 1 | notifications, push_tokens, notification_prefs, digest_runs (ranní/večerní přehledy) |
 | `audit`, `gdpr` | 1 | audit_events |
 | `retention` | 2 | (úlohy nad services + tasks), upsell_rules |
@@ -130,20 +130,24 @@ Pravidla:
   = HMAC-SHA256(jméno | příjmení | datum narození) pro rozpoznání stejné osoby napříč firmami.
 - `services`: company_id, typ, telefonní číslo / ICCID, tarif, uživatel, měsíční cena, operátor,
   konec závazku, zdroj (ručně / vytěženo z dokumentu X).
-- `deals`: company, owner, stage, hodnota, očekávané uzavření, lost_reason, `next_task_id` (udržuje doména).
+- `deals`: company, owner, stage, stage_changed_at, očekávané uzavření, lost_reason, closed_at, zdroj. Hodnota =
+  součet `deal_items` (počet × cena za kus měsíčně). **Další krok** = otevřený úkol s vazbou na obchod (žádný
+  `next_task_id`; invariant „otevřený obchod má vždy krok“ hlídá `tasks` service).
 - `activities`: typ, user, company, deal?, contact?, occurred_at, délka, výsledek, poznámka.
 - `tasks`: title, due_at, assignee, company?/deal?, typ (ruční / retence / systém / backoffice), stav,
   escalated_at.
 - `audit_events`: kdo, kdy, entita, akce (**view**/create/update/delete/export), změněná pole.
 
 ### Klíčová pravidla v `packages/domain` (čisté funkce, unit testy)
-- `canMoveToStage(deal, activities, targetStage)` – zapsaná aktivita od posledního posunu, důvod u prohry.
-- `requiresNextStep(deal, tasks)` – otevřený obchod bez budoucího úkolu.
+- `canMoveDeal({from, to, hasActivitySinceStageChange, lostReasonId, monthlyValue})` – aktivita od posledního
+  posunu (jen vpřed a u výhry), důvod u prohry, produkty u výhry; zpět vždy.
+- `isBlockedFromNewDeals(overdue, threshold)` – režim „Nejdřív dořeš“.
+- `weeklyPaceRatio`, `weekBounds` – průběžné plnění týdenních cílů podle pracovních dnů.
 - `workCalendar` – pracovní dny ČR: víkendy + státní svátky včetně Velkého pátku a Velikonočního pondělí
   (počítané z data Velikonoc). Používají ho eskalace, přehledy, notifikace i automatiky.
 - `escalationDue(task, now, calendar)` – 2 **pracovní** dny po termínu.
 - `canNotify(now, calendar)` – o víkendech a svátcích se neposílá nic; zákazníkům jen v pracovní době 8–17 h.
-- `disciplineScore(inputs)` – skóre 0–100 dle SPEC 6.4.1.
+- `disciplineScore(inputs)` – skóre 0–100 dle SPEC 6.4.1 (váhy 40 / 30 / 30, viz SPEC).
 - `retentionTaskDates(commitmentEnd)` – −6 / −3 / −1 měsíc (fáze 2).
 - `upsellHints(services)` – fáze 2. `commission(...)` – fáze 5 podle Excelu.
 
@@ -271,3 +275,5 @@ Na Mac Mini to jde pustit stejně.
 | A10 | 2026-11-23 | Web jako statická SPA za Caddy na stejné doméně jako `/api` (platí i po A11) | rozhodnuto (1a) |
 | A11 | 2026-12-05 | Jen web (Q30) → klient z Expo na React + Vite + PWA (service worker, web push), UI knihovna Mantine; Expo/iOS části (Keychain, Face ID, CallKit, Expo Push, EAS) odpadají | schváleno (Q32) |
 | A12 | 2026-12-05 | Propojení firem počítaná při zobrazení místo tabulky `company_links`; osoby z rejstříku bez data narození (jen HMAC otisk); ARES přes adaptér `CompanyRegistry` v `packages/integrations` | rozhodnuto (1b) |
+| A13 | 2026-12-06 | Modul smí **číst** cizí tabulky jen pro zobrazení (JOIN na název firmy, jméno uživatele); **zápisy a pravidla** jdou vždy přes service vlastníka nebo háčky (`customers.onTransfer`, `pipeline.blockCheck`, `activities.setDealLookup`). Události přes event bus až s notifikacemi (1d). | rozhodnuto (1c) |
+| A14 | 2026-12-06 | Skóre disciplíny a týdenní plnění se počítají při zobrazení (8 lidí, levné dotazy); denní snímky `discipline_scores` až pro týdenní souhrn a žebříček (1d / B5) | rozhodnuto (1c) |

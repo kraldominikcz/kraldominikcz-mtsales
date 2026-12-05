@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Verze specifikace | 1.6 (schválené weby obchodníků a osobní domény) |
+| Verze specifikace | 1.7 (krok 1c hotov – upřesněn výpočet skóre disciplíny) |
 | Stav | Schváleno – architektura, pravidla disciplíny, automatické follow-upy |
 | Vlastník | manageTOGETHER s.r.o. |
 
@@ -222,6 +222,23 @@ a protože jsou výsledky vidět, ne kvůli ručnímu kontrolování.
 
 Vše je nastavitelné manažerem (prahy, časy, cíle, zapnutí/vypnutí pravidel 6–12).
 O víkendech a svátcích se neposílá nic (viz 6.4).
+
+**Jak je to postavené (krok 1c):**
+- Bod 1: aktivita se počítá, jen když byla zapsána **po** posledním posunu. Posun zpět je vždy povolen.
+- Bod 3: nový obchod nejde založit bez dalšího kroku; poslední otevřený krok obchodu nejde splnit ani zrušit,
+  dokud obchodník nenaplánuje další (aplikace se rovnou zeptá „Co bude dál?“). Uzavřením obchodu se otevřené
+  kroky zruší.
+- Bod 4 (formulář po hovoru, „visící“ hovory) přijde s voláním v kroku 1d.
+- Bod 6: blokuje se při **víc než N** úkolech po termínu (výchozí N = 5). Obchod bez dalšího kroku díky bodu 3
+  vzniknout nemůže.
+- Bod 7 – **výpočet skóre** (0–100, zaokrouhleno):
+  - 40 % **další kroky včas** = podíl otevřených obchodů, jejichž další krok není po termínu (bez obchodů 100 %);
+  - 30 % **úkoly po termínu** = 100 − 20 bodů za každý úkol po termínu (min. 0);
+  - 30 % **plnění týdenních cílů** = průměr za hovory, schůzky a nabídky; počítá se **průběžně** – v pondělí
+    se čeká 1/5 cíle, v úterý 2/5, v pátek celý (pracovní dny ČR, svátky se nepočítají).
+  - Část „nezapsané hovory“ přibude v kroku 1d spolu s voláním.
+- Bod 8: cíle nastavuje manažer v Nastavení (výchozí pro všechny + zvlášť pro každého obchodníka).
+- Skóre a týdenní plnění všech vidí každý v záložce **Tým**.
 
 ### 6.5 Retence podle konce závazků
 - Automatické úkoly 6, 3 a 1 měsíc před koncem závazku.
@@ -447,7 +464,7 @@ manageTOGETHER s.r.o. Formuláře šablony zatím nikam neodesílají – napoj�
 
 | # | Fáze | Obsah | Stav |
 |---|---|---|---|
-| 1 | Základ | přihlášení, role, zákazníci, ARES, evidence služeb, pipeline, úkoly, notifikace, volání | probíhá – 1a a 1b hotovo, další 1c |
+| 1 | Základ | přihlášení, role, zákazníci, ARES, evidence služeb, pipeline, úkoly, notifikace, volání | probíhá – 1a, 1b a 1c hotovo, další 1d |
 | 2 | Retence | konce závazků + upsell tipy | čeká |
 | 3 | E-mail a nabídky | PDF, e-podpis | čeká |
 | 4 | Dokumenty | vytěžování, srovnávací kalkulačka | čeká |
@@ -529,6 +546,7 @@ Všechny podklady (ceníky, vzory, provize, TV programy, loga, manuály, reporty
 | Datum | Verze | Změna |
 |---|---|---|
 | 2026-11-23 | 0.1 | Výchozí zadání |
+| 2026-12-06 | 1.7 | Krok 1c hotov; upřesněno, jak se počítá skóre disciplíny a jak jsou postavená pravidla 6.4.1 (bez změny zadání) |
 | 2026-12-05 | 1.6 | Schváleno: weby obchodníků (Q44–Q47), osobní domény ve vlastnictví firmy s jedním M365 (Q41, Q43); tvar adresy – doporučení (Q42) |
 | 2026-12-05 | 1.5 | Weby obchodníků (6.16): šablona + napojení poptávek, doporučení a recenzí na mtSALES |
 | 2026-12-05 | 1.4 | E-mail: návrh zadavatele – osobní doména každého obchodníka (varianta E), doporučení a otázky Q41–Q43 |
