@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Verze specifikace | 0.8 (jen webová aplikace, bez App Store) |
+| Verze specifikace | 0.9 (upřesnění e-mailu – čí schránky) |
 | Stav | Schváleno – architektura, pravidla disciplíny, automatické follow-upy |
 | Vlastník | manageTOGETHER s.r.o. |
 
@@ -242,6 +242,13 @@ O víkendech a svátcích se neposílá nic (viz 6.4).
   a spárují se podle vlákna (conversationId) a interní hlavičky s ID nabídky.
 - Obchodníci **bez M365 schránky** (Q14): dokoupí se licence. Návrh **Microsoft 365 Business Basic**
   (schránka + Teams + OneDrive), minimum **Exchange Online Plan 1** (jen schránka). Pro aplikaci stačí obojí (Q20).
+- **Upřesnit (Q34): kdo spravuje schránky obchodníků?**
+  - **Vaše firemní M365** (např. `jan@managetogether.cz`): plné napojení přes Microsoft Graph, správce M365
+    jednou udělí souhlas aplikaci.
+  - **Schránka od Vodafonu** (`…@vodafone.cz`, spravuje Vodafone IT): napojení by musel povolit Vodafone –
+    nepravděpodobné. Náhradní řešení: **osobní „skrytá kopie“ (BCC) adresa** – kdo pošle nebo přepošle e-mail
+    s touto adresou ve skryté kopii, ten se uloží k zákazníkovi; nabídky by pak z aplikace odcházely z vaší
+    firemní domény.
 - Všechny e-maily zákazníkům jdou ze **schránky obchodníka přes M365**. Odpovědi tak chodí jemu a vše je
   i v Outlooku. Systémové e-maily (přehledy, upozornění pro tým) jdou ze sdílené schránky `mtsales@<doména>`,
   která licenci nepotřebuje. Žádná další e-mailová služba není potřeba.
@@ -409,6 +416,7 @@ Patří do **fáze 3**, kterou to zvětší odhadem o třetinu.
 | Q31 | App Store: neveřejná aplikace, nebo Custom App? | Odpadá (Q30). |
 | Q32 | Přestavět klienta z Expo na čistý web React + Vite (ARCHITECTURE A11)? | – |
 | Q33 | Face ID / Touch ID přes passkey místo zadávání kódu při každém přihlášení? | – |
+| Q34 | E-mail: jsou schránky obchodníků ve vašem M365 (vlastní doména), nebo `@vodafone.cz` spravované Vodafonem? | – |
 
 ## 10. Podklady od zadavatele
 
@@ -431,6 +439,7 @@ Všechny podklady (ceníky, vzory, provize, TV programy, loga, manuály, reporty
 | Datum | Verze | Změna |
 |---|---|---|
 | 2026-11-23 | 0.1 | Výchozí zadání |
+| 2026-12-05 | 0.9 | E-mail: upřesnění, kdo spravuje schránky (Q34), náhradní řešení přes BCC adresu |
 | 2026-12-05 | 0.8 | Rozhodnutí: jen webová aplikace bez App Store (Q30); návrh passkey (Q33), přibližná délka hovoru, návrh A11 |
 | 2026-12-05 | 0.7 | Platformy a distribuce (3.1): App Store + PWA v Safari a Chrome |
 | 2026-11-24 | 0.6 | Návrh vlastní firemní databáze z veřejných zdrojů (6.1.2) jako varianta k Merku |
