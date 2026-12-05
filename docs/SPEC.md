@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Verze specifikace | 0.6 (varianta vlastní firemní databáze) |
+| Verze specifikace | 0.7 (App Store + webová aplikace v prohlížeči) |
 | Stav | Schváleno – architektura, pravidla disciplíny, automatické follow-upy |
 | Vlastník | manageTOGETHER s.r.o. |
 
@@ -37,6 +37,29 @@
 - Notifikace: Expo Push (iOS) + web push + e-mail
 - iOS sestavení: EAS Build + TestFlight
 - Vše spustitelné přes Docker
+
+### 3.1 Platformy a distribuce (NÁVRH upřesnění – čeká na OK, Q30–Q31)
+Požadavek zadavatele: aplikace bude v **App Store** a zároveň bude **fungovat v prohlížeči** (Safari, Google Chrome),
+kde bude vypadat jako aplikace.
+
+Jeden kód (Expo) dává obě podoby:
+- **iPhone – nativní aplikace z App Store.** Face ID, délka hovoru přes CallKit, spolehlivé push notifikace.
+- **Webová aplikace (PWA) v Safari a Chrome** – na počítači i v telefonu:
+  - lze ji „Přidat na plochu“ (Safari) / „Nainstalovat“ (Chrome): vlastní ikona, otevírá se na celou obrazovku
+    bez lišty prohlížeče, vypadá jako aplikace,
+  - web push notifikace (na iPhonu jen u aplikace přidané na plochu, iOS 16.4+),
+  - aktualizace okamžitě, bez App Store.
+- Co ve webové verzi nejde: zjištění délky hovoru (CallKit) – hovor se zapisuje ručně; Face ID jen přes passkeys
+  (lze doplnit později).
+- **Neděláme** App Store aplikaci, která je jen „obalený web“: Apple takové aplikace zpravidla odmítá (pravidlo 4.2)
+  a přišli bychom o nativní funkce.
+- **Distribuce v App Store:** interní aplikace pro 8 lidí → **neveřejná (unlisted) aplikace** (dostupná jen přes odkaz)
+  nebo **Custom App přes Apple Business Manager**. Testování předem přes TestFlight. Apple při kontrole vyžaduje
+  testovací účet.
+- **Podporované prohlížeče:** Safari (macOS, iOS) a Google Chrome (macOS, Windows, Android) v aktuálních verzích.
+  Testy webu poběží v Chromiu i WebKitu (jádro Safari).
+- **Dopad:** PWA (manifest, ikony, instalace, offline úvodní obrazovka) +1–2 dny v kroku 1d spolu s notifikacemi;
+  ikona aplikace (vybrat variantu z návrhu); distribuce v App Store ve fázi 7. Databáze a moduly beze změny.
 
 ## 4. Hosting
 
@@ -389,6 +412,8 @@ Patří do **fáze 3**, kterou to zvětší odhadem o třetinu.
 | Q27 | Merk.cz: zařadit obohacení dat a propojení do kroku 1b? | – |
 | Q28 | Vlastní firemní databáze (6.1.2): stavět, a v jakém rozsahu? Zůstává Merk, nebo ho chcete nahradit? | – |
 | Q29 | Které funkce Merku dnes reálně používáte (hledání firem, kontakty, finance, hlídání, export)? | – |
+| Q30 | Platformy (3.1): nativní iOS aplikace v App Store + webová aplikace (PWA) v Safari a Chrome – souhlasí? | – |
+| Q31 | App Store: neveřejná (unlisted) aplikace, nebo Custom App přes Apple Business Manager? | – |
 
 ## 10. Podklady od zadavatele
 
@@ -405,6 +430,7 @@ Všechny podklady (ceníky, vzory, provize, TV programy, loga, manuály, reporty
 | Ověření firmy v Meta Business + číslo pro WhatsApp Business | před fází 3 | ověření může trvat několik dní |
 | Účet Hetzner Cloud (firemní) | fáze 7, ideálně dřív kvůli testovacímu prostředí | |
 | Apple Developer Program – organizace (99 USD/rok) | před TestFlightem (fáze 7) | vyžaduje **D-U-N-S číslo** firmy; vyřízení trvá dny až týdny, začít s předstihem |
+| Apple Business Manager (zdarma) | jen pokud zvolíte Custom App (Q31) | stejné D-U-N-S číslo |
 | Nahrát podklady do `podklady/` | průběžně, ceník a vzor nabídky před fází 3 | žádné osobní údaje zákazníků, jen anonymizované vzory |
 
 ## 12. Historie změn specifikace
@@ -412,6 +438,7 @@ Všechny podklady (ceníky, vzory, provize, TV programy, loga, manuály, reporty
 | Datum | Verze | Změna |
 |---|---|---|
 | 2026-11-23 | 0.1 | Výchozí zadání |
+| 2026-12-05 | 0.7 | Platformy a distribuce (3.1): App Store + PWA v Safari a Chrome |
 | 2026-11-24 | 0.6 | Návrh vlastní firemní databáze z veřejných zdrojů (6.1.2) jako varianta k Merku |
 | 2026-11-23 | 0.5 | Návrh napojení na Merk.cz (6.1.1) – obohacení firem, propojení, hledání nových zákazníků, hlídání změn |
 | 2026-11-23 | 0.4 | Schváleny Q18–Q23: pravidla disciplíny, večerní přehled 17:00, architektura, automatické follow-upy, SMS připomínky; požadavek na WhatsApp Business (6.7.2) |
