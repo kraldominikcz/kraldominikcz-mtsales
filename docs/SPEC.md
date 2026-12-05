@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Verze specifikace | 1.5 (weby obchodníků) |
+| Verze specifikace | 1.6 (schválené weby obchodníků a osobní domény) |
 | Stav | Schváleno – architektura, pravidla disciplíny, automatické follow-upy |
 | Vlastník | manageTOGETHER s.r.o. |
 
@@ -275,7 +275,7 @@ O víkendech a svátcích se neposílá nic (viz 6.4).
     - **automatické follow-upy (6.7.1)** v této variantě nejdou odeslat samy: aplikace v daný den připomene
       a připraví text, obchodník odešle jedním klikem; když přijde odpověď (přeposlaná), sekvence se zastaví.
     - Přechod na C nebo A později nic nerozbije – mění se jen adaptér `MailProvider`.
-  - **E – osobní doména každého obchodníka (NÁVRH zadavatele, čeká na upřesnění Q41–Q43):** např. `dominik-kral.cz`
+  - **E – osobní doména každého obchodníka (zvoleno – Q41–Q43):** např. `dominik-kral.cz`
     – stejná doména jako osobní web obchodníka (leady z webů, B6) → jednotná osobní značka.
     - **Technicky (doporučeno):** jeden Microsoft 365 účet manageTOGETHER, do něj přidané všechny domény
       obchodníků; každý má schránku na své doméně. Správcem jste vy → plná automatika jako ve variantě A
@@ -411,7 +411,7 @@ Patří do **fáze 3**, kterou to zvětší odhadem o třetinu.
 - V aplikaci ho spravuje manažer; import z Excelu, **verzovaný** (nabídka si drží verzi ceníku,
   ze které vznikla).
 
-### 6.16 Weby obchodníků – leady, doporučení, recenze (NÁVRH – čeká na OK, Q44–Q47)
+### 6.16 Weby obchodníků – leady, doporučení, recenze (schváleno – Q44–Q47)
 Každý obchodník má vlastní web na své doméně (6.7 E, např. `dominik-kral.cz`). Základem je existující
 **„Šablona webu obchodníka“** (artefakt zadavatele): úvod se statistikami, O mně, 12 služeb, kalkulačka úspory,
 Proč se mnou, **Doporučte nás** (odměna 2 000 Kč), **Recenze**, **Kontakt** (poptávka), patička s provozovatelem
@@ -496,13 +496,13 @@ manageTOGETHER s.r.o. Formuláře šablony zatím nikam neodesílají – napoj�
 | Q38 | Smí obchodník psát zákazníkům z jiné adresy než @vodafone.com? | Pravděpodobně ne – nabídky jsou pod značkou Vodafone Business s @vodafone.com → doporučena varianta D, souběžně dotaz C. |
 | Q39 | Máte vlastní doménu (`managetogether.cz`) a e-mail na ní? Chcete ho pro aplikaci zřídit (varianta A)? | – Zadavatel zvažuje samostatnou doménu pro komunikaci k nabídkám (např. `firemni-reseni.cz`); doporučení v 6.7 A. |
 | Q40 | Zkusit požádat Vodafone IT o přístup aplikace ke schránkám (varianta C)? | – |
-| Q41 | Osobní domény (E): kdo je bude vlastnit – firma, nebo obchodník? | – (doporučeno firma) |
-| Q42 | Osobní domény (E): tvar adresy – `jmeno@jmeno-prijmeni.cz` místo `vodafone@…`? | – |
-| Q43 | Osobní domény (E): poskytovatel e-mailu – jeden Microsoft 365 pro všechny domény? | – (doporučeno) |
-| Q44 | Weby obchodníků (6.16): postaví a provozuje Claude ze šablony, obsah z mtSALES? | – |
-| Q45 | Weby: převést šablonu do firemní červené (jako aplikace)? | – |
-| Q46 | Weby: evidovat odměny za doporučení v aplikaci (nárok / vyplaceno)? Výše 2 000 Kč platí? | – |
-| Q47 | Weby: zařadit jako samostatný krok hned po fázi 1? | – |
+| Q41 | Osobní domény (E): kdo je bude vlastnit? | **Firma.** |
+| Q42 | Osobní domény (E): tvar adresy? | Zvažováno `partner.vodafone@jmeno-prijmeni.cz`; doporučeno `jmeno@jmeno-prijmeni.cz` + zobrazované jméno „Jméno Příjmení – Partner Vodafone Business“. Slovo Vodafone v adrese jen s písemným souhlasem Vodafonu. |
+| Q43 | Osobní domény (E): poskytovatel e-mailu? | **Jeden Microsoft 365 pro všechny domény.** |
+| Q44 | Weby obchodníků: kdo postaví a provozuje? | **Claude ze šablony, obsah z mtSALES.** |
+| Q45 | Weby: barvy? | **Firemní červená.** |
+| Q46 | Weby: odměny za doporučení? | **Evidovat v aplikaci, výše 2 000 Kč (nastavitelné).** |
+| Q47 | Weby: kdy? | **Samostatný krok hned po fázi 1.** |
 | Q35 | Testovací verze na internetu (cloud, HTTPS)? | **Ano** – potřeba účet Hetzner (zadavatel) a doména. |
 | Q36 | Doména pro aplikaci: `app.<doména>` a `test.<doména>` – vlastníte `managetogether.cz`? | Návrh přijat; ověřit, že doménu vlastníte a máte přístup k DNS. |
 | Q37 | Ikona aplikace – varianta A/B/C/D? | – Barvy převzaty z loga manageTOGETHER (červená `#E60000`, šedá `#C1C1C1`); ikona zatím dočasná červená „mt SALES“. |
@@ -529,6 +529,7 @@ Všechny podklady (ceníky, vzory, provize, TV programy, loga, manuály, reporty
 | Datum | Verze | Změna |
 |---|---|---|
 | 2026-11-23 | 0.1 | Výchozí zadání |
+| 2026-12-05 | 1.6 | Schváleno: weby obchodníků (Q44–Q47), osobní domény ve vlastnictví firmy s jedním M365 (Q41, Q43); tvar adresy – doporučení (Q42) |
 | 2026-12-05 | 1.5 | Weby obchodníků (6.16): šablona + napojení poptávek, doporučení a recenzí na mtSALES |
 | 2026-12-05 | 1.4 | E-mail: návrh zadavatele – osobní doména každého obchodníka (varianta E), doporučení a otázky Q41–Q43 |
 | 2026-12-05 | 1.3 | Doména pro e-maily k nabídkám: doporučení (subdoména managetogether.cz) |
