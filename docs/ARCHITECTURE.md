@@ -267,4 +267,4 @@ Na Mac Mini to jde pustit stejně.
 | A8 | 2026-11-23 | Veškerá pošta přes M365 (schránky obchodníků + sdílená schránka), bez další e-mailové služby | schváleno |
 | A9 | 2026-11-23 | UI: vlastní komponenty místo Tamagui/NativeWind (méně závislostí, Expo SDK 58 kompatibilita) | rozhodnuto (1a) |
 | A10 | 2026-11-23 | Web jako statická SPA (Expo `web.output: single`) za Caddy na stejné doméně jako `/api` | rozhodnuto (1a) |
-| A11 | 2026-12-05 | **NÁVRH:** jen web (Q30) → klient z Expo na React + Vite + PWA (service worker, web push), UI knihovna Mantine; Expo/iOS části (Keychain, Face ID, CallKit, Expo Push, EAS) odpadají | navrženo, čeká na OK (Q32) |
+| A11 | 2026-12-05 | **NÁVRH:** jen web (Q30) → klient z Expo na React + Vite + PWA (service worker, web push), UI knihovna Mantine; Expo/iOS části (Keychain, Face ID, CallKit, Expo Push, EAS) odpadají | schváleno (Q32) |

@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Verze specifikace | 0.9 (upřesnění e-mailu – čí schránky) |
+| Verze specifikace | 1.0 (rozhodnuto top 10 otázek – web, 1b, Merk, pipeline, cíle) |
 | Stav | Schváleno – architektura, pravidla disciplíny, automatické follow-upy |
 | Vlastník | manageTOGETHER s.r.o. |
 
@@ -37,7 +37,7 @@
 - Notifikace: web push + e-mail
 - Vše spustitelné přes Docker
 
-### 3.1 Platformy a distribuce (rozhodnuto – Q30)
+### 3.1 Platformy a distribuce (rozhodnuto – Q30, Q32)
 **Jen webová aplikace, bez App Store.** Běží v **Safari** (Mac, iPhone, iPad) a **Google Chrome** (Mac, Windows,
 Android) v aktuálních verzích a vypadá jako aplikace (PWA):
 - „Přidat na plochu“ (Safari) / „Nainstalovat“ (Chrome): vlastní ikona, celá obrazovka bez lišty prohlížeče.
@@ -72,7 +72,7 @@ Android) v aktuálních verzích a vypadá jako aplikace (PWA):
   **stejná pravidla a stejný tlak** jako pro ostatní obchodníky (viz 6.4.1).
 - Každý uživatel má volitelně nastaveného **nadřízeného**, kterému chodí eskalace.
 - Přihlášení: **vlastní přihlášení aplikace pro všechny** – e-mail + heslo + 2FA kódem z **Microsoft Authenticator**
-  (TOTP). **Face ID / Touch ID / Windows Hello přes passkey** (NÁVRH, Q33): po prvním přihlášení si uživatel
+  (TOTP). **Face ID / Touch ID / Windows Hello přes passkey** (schváleno, Q33): po prvním přihlášení si uživatel
   na zařízení uloží passkey a dál se přihlašuje jen otiskem/obličejem; TOTP zůstává pro první přihlášení
   a nové zařízení. Účet M365 není podmínkou (Q14: nemají ho všichni).
 
@@ -121,7 +121,7 @@ Firma má přístup k API Merk.cz. Návrh, jak ho využít (rozsah ověřím v d
   - Potřeba: API klíč (zadá se přes zabezpečený formulář, ne do chatu), povolení přístupu na api.merk.cz
     v prostředí vývoje, informace o tarifu (co obsahuje a kolik dotazů měsíčně).
 
-### 6.1.2 Vlastní firemní databáze z veřejných zdrojů (NÁVRH – varianta k 6.1.1, čeká na OK, Q28–Q29)
+### 6.1.2 Vlastní firemní databáze z veřejných zdrojů (schváleno – Q28; Merk API jen na kontakty)
 Místo (nebo vedle) Merku postavit vlastní databázi firem z otevřených dat státu. Data Merku se nekopírují
 (podmínky služby a ochrana databáze); vlastní databáze vzniká jen ze zdrojů, které jsou volně k použití.
 
@@ -158,6 +158,10 @@ Místo (nebo vedle) Merku postavit vlastní databázi firem z otevřených dat s
 
 ### 6.3 Pipeline obchodů
 - Upravitelné fáze, výchozí: Lead → Kontaktován → Schůzka → Nabídka odeslána → Vyjednávání → Vyhráno / Prohráno.
+- Výchozí důvody prohry (upravitelné manažerem): cena, zůstal u současného operátora, závazek u konkurence,
+  nereaguje, jiné (s poznámkou).
+- Produkty v obchodě (fáze 1): kategorie mobilní tarif, SIM, data, internet, TV, ostatní; množství a cena zadané ručně.
+  Napojení na ceník Vodafone (6.14) přijde po nahrání ceníku.
 - Zobrazení Kanban + seznam.
 - Hodnota obchodu, produkty (mobilní tarify, SIM, internet, TV, …), očekávané datum uzavření.
 - U prohraného obchodu povinný důvod.
@@ -209,6 +213,7 @@ a protože jsou výsledky vidět, ne kvůli ručnímu kontrolování.
 7. **Skóre disciplíny 0–100** pro každého (podíl obchodů s naplánovaným krokem, úkoly po termínu,
    nezapsané hovory, plnění týdenního cíle aktivit). Skóre **vidí celý tým**, manažery nevyjímaje.
 8. **Týdenní cíle aktivit** (hovory, schůzky, nabídky) pro každého, nastavuje manažer. V aplikaci je ukazatel plnění.
+   Výchozí cíl: **50 hovorů, 8 schůzek, 5 nabídek týdně** na obchodníka (lze měnit každému zvlášť).
 9. **Ranní přehled v 9:00 a večerní přehled** (push + e-mail), obsah viz 6.4.2.
 10. Nezapsané hovory a schůzky z dneška jsou ve večerním přehledu (samostatná připomínka 16:30 odpadá).
 11. **Eskalace po 2 pracovních dnech** jde nadřízenému. Pokud nadřízeného nemá (nebo je to manažer sám),
@@ -407,16 +412,19 @@ Patří do **fáze 3**, kterou to zvětší odhadem o třetinu.
 | Q22 | Automatické follow-upy a připomínky (6.7.1)? | Ano, výchozí automatické odeslání, u šablony lze přepnout na koncept. |
 | Q23 | SMS připomínky zákazníkům? | Ano. |
 | Q24 | WhatsApp Business připomínky (6.7.2), SMS jako záloha? | Požadavek zadán, návrh v 6.7.2 čeká na OK. |
-| Q25 | Merk.cz: jaký máte tarif – které údaje obsahuje (kontakty, finance, vazby, vozidla, hledání, hlídání) a limit dotazů? | – |
-| Q26 | Merk.cz: chcete v aplikaci hledání nových firem (prospecting)? Kdo ho smí používat? | – |
-| Q27 | Merk.cz: zařadit obohacení dat a propojení do kroku 1b? | – |
-| Q28 | Vlastní firemní databáze (6.1.2): stavět, a v jakém rozsahu? Zůstává Merk, nebo ho chcete nahradit? | – |
+| Q25 | Merk.cz: jaký máte tarif – které údaje obsahuje (kontakty, finance, vazby, vozidla, hledání, hlídání) a limit dotazů? | – (upřesní se, až dojde na napojení kontaktů) |
+| Q26 | Hledání nových firem? | Ano, nad vlastní databází (6.1.2); oprávnění upřesníme v tom kroku. |
+| Q27 | Obohacení a propojení v 1b? | Ano: v 1b ARES + veřejný rejstřík (propojení). |
+| Q28 | Vlastní firemní databáze? | **Ano** – rejstříková data a propojení vlastní; Merk API jen na kontakty. |
 | Q29 | Které funkce Merku dnes reálně používáte (hledání firem, kontakty, finance, hlídání, export)? | – |
 | Q30 | Platformy (3.1)? | **Jen webová aplikace (PWA) v Safari a Chrome, bez App Store.** |
 | Q31 | App Store: neveřejná aplikace, nebo Custom App? | Odpadá (Q30). |
-| Q32 | Přestavět klienta z Expo na čistý web React + Vite (ARCHITECTURE A11)? | – |
-| Q33 | Face ID / Touch ID přes passkey místo zadávání kódu při každém přihlášení? | – |
+| Q32 | Přestavět klienta na React + Vite? | **Ano** (A11). |
+| Q33 | Face ID / Touch ID přes passkey? | **Ano.** |
 | Q34 | E-mail: jsou schránky obchodníků ve vašem M365 (vlastní doména), nebo `@vodafone.cz` spravované Vodafonem? | – |
+| Q35 | Testovací verze na internetu (cloud, HTTPS)? | **Ano** – potřeba účet Hetzner (zadavatel) a doména. |
+| Q36 | Doména pro aplikaci: `app.<doména>` a `test.<doména>` – vlastníte `managetogether.cz`? | Návrh přijat; ověřit, že doménu vlastníte a máte přístup k DNS. |
+| Q37 | Ikona aplikace – varianta A/B/C/D? | – (zatím barvy návrhu: tmavě modrá `#0F2340`, oranžová `#FF6B35`) |
 
 ## 10. Podklady od zadavatele
 
@@ -427,7 +435,8 @@ Všechny podklady (ceníky, vzory, provize, TV programy, loga, manuály, reporty
 
 | Úkol | Kdy je potřeba | Poznámka |
 |---|---|---|
-| Ověřit a zaregistrovat doménu | před fází 3 (e-mail) | návrh v Q2 |
+| Ověřit doménu a přístup k DNS (Q36) | před testovací verzí na internetu | `app.` a `test.` subdomény |
+| Založit účet Hetzner Cloud (Q35) | před testovací verzí na internetu | firemní účet, platba kartou |
 | Microsoft 365: registrace aplikace v Entra ID (s pomocí Claude) | fáze 3 (e-mail) | potřeba admin účet M365 |
 | Dokoupit M365 licence lidem bez schránky (Q20) | před fází 3 | Business Basic nebo Exchange Online Plan 1 |
 | Ověření firmy v Meta Business + číslo pro WhatsApp Business | před fází 3 | ověření může trvat několik dní |
@@ -439,6 +448,7 @@ Všechny podklady (ceníky, vzory, provize, TV programy, loga, manuály, reporty
 | Datum | Verze | Změna |
 |---|---|---|
 | 2026-11-23 | 0.1 | Výchozí zadání |
+| 2026-12-05 | 1.0 | Rozhodnuto: React + Vite (Q32), passkey (Q33), 1b s ARES + veřejným rejstříkem, vlastní firemní DB + Merk jen na kontakty, testovací verze online, výchozí fáze, důvody prohry, týdenní cíle 50/8/5, kategorie produktů |
 | 2026-12-05 | 0.9 | E-mail: upřesnění, kdo spravuje schránky (Q34), náhradní řešení přes BCC adresu |
 | 2026-12-05 | 0.8 | Rozhodnutí: jen webová aplikace bez App Store (Q30); návrh passkey (Q33), přibližná délka hovoru, návrh A11 |
 | 2026-12-05 | 0.7 | Platformy a distribuce (3.1): App Store + PWA v Safari a Chrome |
