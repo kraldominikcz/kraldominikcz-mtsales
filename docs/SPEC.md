@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Verze specifikace | 1.2 (e-mail bez správce Vodafonu, vzor nabídky) |
+| Verze specifikace | 1.3 (doména pro komunikaci k nabídkám) |
 | Stav | Schváleno – architektura, pravidla disciplíny, automatické follow-upy |
 | Vlastník | manageTOGETHER s.r.o. |
 
@@ -254,6 +254,12 @@ O víkendech a svátcích se neposílá nic (viz 6.4).
     nabídky a automatické follow-upy odchází z aplikace z této schránky; odpovědi zákazníků se uloží do aplikace
     **a zároveň se přepošlou do schránky @vodafone.com** (a/nebo si obchodník tuto schránku přidá do Outlooku
     vedle vodafone.com). Potřeba: vlastní doména a Microsoft 365 pro manageTOGETHER (cca 4–6 € / osoba / měsíc).
+    **Doména (Q39, návrh):** ne obecný název typu `firemni-reseni.cz` (nevzbuzuje důvěru, snadno se zamění
+    s podvodem, spamové filtry ho neznají, nejspíš je obsazený), ani nic s „vodafone“ (ochranná známka). Doporučeno
+    **podle pořadí:** 1) subdoména `nabidky.managetogether.cz` (např. `dominik.kral@nabidky.managetogether.cz`) –
+    nic se nekupuje, oddělená pověst odesílání, jasně patří partnerovi; 2) přímo `@managetogether.cz`;
+    3) samostatná doména se jménem firmy (např. `managetogether-business.cz`). V podpisu „Partner Vodafone Business“.
+    Nutné nastavit SPF, DKIM a DMARC (Claude připraví přesné DNS záznamy).
   - **B – doplněk k A: „skrytá kopie do mtSALES“** – každý obchodník má osobní adresu; když píše z Outlooku
     @vodafone.com, dá ji do skryté kopie (BCC) a e-mail se uloží k zákazníkovi. Odpověď zákazníka na takový e-mail
     přijde jen do vodafone.com – do aplikace ji obchodník přepošle (automatické přeposílání ven Vodafone nejspíš
@@ -446,7 +452,7 @@ Patří do **fáze 3**, kterou to zvětší odhadem o třetinu.
 | Q33 | Face ID / Touch ID přes passkey? | **Ano.** |
 | Q34 | E-mail: vlastní M365, nebo schránky spravované Vodafonem? | **Schránky `@vodafone.com` spravované Vodafonem.** |
 | Q38 | Smí obchodník psát zákazníkům z jiné adresy než @vodafone.com? | Pravděpodobně ne – nabídky jsou pod značkou Vodafone Business s @vodafone.com → doporučena varianta D, souběžně dotaz C. |
-| Q39 | Máte vlastní doménu (`managetogether.cz`) a e-mail na ní? Chcete ho pro aplikaci zřídit (varianta A)? | – |
+| Q39 | Máte vlastní doménu (`managetogether.cz`) a e-mail na ní? Chcete ho pro aplikaci zřídit (varianta A)? | – Zadavatel zvažuje samostatnou doménu pro komunikaci k nabídkám (např. `firemni-reseni.cz`); doporučení v 6.7 A. |
 | Q40 | Zkusit požádat Vodafone IT o přístup aplikace ke schránkám (varianta C)? | – |
 | Q35 | Testovací verze na internetu (cloud, HTTPS)? | **Ano** – potřeba účet Hetzner (zadavatel) a doména. |
 | Q36 | Doména pro aplikaci: `app.<doména>` a `test.<doména>` – vlastníte `managetogether.cz`? | Návrh přijat; ověřit, že doménu vlastníte a máte přístup k DNS. |
@@ -474,6 +480,7 @@ Všechny podklady (ceníky, vzory, provize, TV programy, loga, manuály, reporty
 | Datum | Verze | Změna |
 |---|---|---|
 | 2026-11-23 | 0.1 | Výchozí zadání |
+| 2026-12-05 | 1.3 | Doména pro e-maily k nabídkám: doporučení (subdoména managetogether.cz) |
 | 2026-12-05 | 1.2 | E-mail: varianta D bez správce Vodafonu (koncept v Outlooku + skrytá kopie do mtSALES); vzor nabídky dodán (6.8) |
 | 2026-12-05 | 1.1 | E-mail: schránky @vodafone.com spravuje Vodafone (Q34) → návrh variant A/B/C (6.7) |
 | 2026-12-05 | 1.0 | Rozhodnuto: React + Vite (Q32), passkey (Q33), 1b s ARES + veřejným rejstříkem, vlastní firemní DB + Merk jen na kontakty, testovací verze online, výchozí fáze, důvody prohry, týdenní cíle 50/8/5, kategorie produktů |
