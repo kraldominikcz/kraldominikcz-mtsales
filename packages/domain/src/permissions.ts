@@ -4,6 +4,10 @@ import type { Role } from '@mtsales/shared';
 export const PERMISSIONS = [
   'users.read',
   'users.manage',
+  /** Zakládat nové firmy (zákazníky / leady). */
+  'customers.create',
+  /** Upravovat, předávat a mazat jakoukoli firmu (jinak jen vlastní). */
+  'customers.manageAll',
   'customers.readAll',
   'reports.read',
   'settings.manage',
@@ -13,8 +17,17 @@ export const PERMISSIONS = [
 export type Permission = (typeof PERMISSIONS)[number];
 
 export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
-  sales: ['users.read'],
-  manager: ['users.read', 'users.manage', 'customers.readAll', 'reports.read', 'settings.manage', 'audit.read'],
+  sales: ['users.read', 'customers.create'],
+  manager: [
+    'users.read',
+    'users.manage',
+    'customers.create',
+    'customers.manageAll',
+    'customers.readAll',
+    'reports.read',
+    'settings.manage',
+    'audit.read',
+  ],
   backoffice: ['users.read', 'backoffice.work'],
 };
 

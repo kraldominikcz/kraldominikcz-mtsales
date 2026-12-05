@@ -15,6 +15,20 @@
       "when": 1796488123861,
       "tag": "0001_passkeys",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796489583421,
+      "tag": "0002_customers_services",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796489589892,
+      "tag": "0003_search_extensions",
+      "breakpoints": true
     }
   ]
 }

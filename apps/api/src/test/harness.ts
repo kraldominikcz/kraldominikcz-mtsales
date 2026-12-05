@@ -6,6 +6,7 @@ import type { AppDeps } from '../deps';
 import { TokenService } from '../lib/tokens';
 import { totp } from '../lib/totp';
 import { appRouter } from '../router';
+import { FakeRegistry } from './fakeRegistry';
 import { createServices } from '../services';
 import type { ClientKind, RequestContext } from '../trpc/context';
 
@@ -55,14 +56,16 @@ export async function createHarness() {
   }
   const { db, close } = createDb(TEST_DB_URL, { max: 3 });
   await db.execute(
-    sql`TRUNCATE audit_events, passkeys, sessions, recovery_codes, user_roles, users RESTART IDENTITY CASCADE`,
+    sql`TRUNCATE audit_events, services, contacts, company_shareholders, company_persons, companies, passkeys, sessions, recovery_codes, user_roles, users RESTART IDENTITY CASCADE`,
   );
   const clock = new Clock();
+  const registry = new FakeRegistry();
   const deps: AppDeps = {
     db: db as Db,
     config: testConfig,
     tokens: new TokenService(testConfig.JWT_SECRET, clock.now),
     now: clock.now,
+    registry,
   };
   const services = createServices(deps);
 
@@ -109,7 +112,7 @@ export async function createHarness() {
     return { user, email, password, secret: setup.secret, ...confirmed };
   }
 
-  return { db, deps, services, clock, caller, onboardUser, close };
+  return { db, deps, services, clock, registry, caller, onboardUser, close };
 }
 
 export type Harness = Awaited<ReturnType<typeof createHarness>>;

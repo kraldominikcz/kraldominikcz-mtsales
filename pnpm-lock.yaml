@@ -41,6 +41,9 @@ importers:
       '@mtsales/domain':
         specifier: workspace:*
         version: link:../../packages/domain
+      '@mtsales/integrations':
+        specifier: workspace:*
+        version: link:../../packages/integrations
       '@mtsales/shared':
         specifier: workspace:*
         version: link:../../packages/shared

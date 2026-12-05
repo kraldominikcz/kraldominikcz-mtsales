@@ -6,6 +6,7 @@
 import { createDb, users } from '@mtsales/db';
 import { createUserInput } from '@mtsales/shared';
 import { loadConfig } from '../config';
+import { AresClient } from '@mtsales/integrations';
 import { TokenService } from '../lib/tokens';
 import { createServices } from '../services';
 
@@ -22,7 +23,7 @@ try {
       roles: ['manager', 'sales'],
     });
     const now = () => new Date();
-    const services = createServices({ db, config, tokens: new TokenService(config.JWT_SECRET, now), now });
+    const services = createServices({ db, config, tokens: new TokenService(config.JWT_SECRET, now), now, registry: new AresClient({ baseUrl: config.ARES_BASE_URL }) });
     const { temporaryPassword } = await services.users.create(input, null);
     console.log('\nVytvořen první manažer.');
     console.log(`  Dočasné heslo: ${temporaryPassword}`);

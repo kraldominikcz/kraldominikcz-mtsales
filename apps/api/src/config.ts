@@ -21,6 +21,8 @@ const schema = z.object({
   WEBAUTHN_RP_ID: z.string().default('localhost'),
   /** Passkey: povolené adresy aplikace; prázdné = APP_ORIGINS. */
   WEBAUTHN_ORIGINS: z.string().optional(),
+  /** Volitelně jiná adresa ARES (testovací prostředí). */
+  ARES_BASE_URL: z.string().url().optional(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 
