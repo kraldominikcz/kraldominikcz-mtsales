@@ -13,6 +13,7 @@
     "@mantine/core": "9.8.2",
     "@mantine/hooks": "9.8.2",
     "@mantine/notifications": "9.8.2",
+    "@mtsales/domain": "workspace:*",
     "@mtsales/shared": "workspace:*",
     "@simplewebauthn/browser": "14.0.0",
     "@tanstack/react-query": "5.108.4",

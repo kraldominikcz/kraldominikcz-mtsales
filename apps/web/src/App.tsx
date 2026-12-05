@@ -4,6 +4,9 @@ import { createBrowserRouter, Navigate, Outlet, RouterProvider } from 'react-rou
 import { AppLayout } from './components/AppLayout';
 import { session, useSessionStatus } from './lib/session';
 import { AccountPage } from './pages/AccountPage';
+import { AddCompanyPage } from './pages/customers/AddCompanyPage';
+import { CompanyPage } from './pages/customers/CompanyPage';
+import { CustomersPage } from './pages/customers/CustomersPage';
 import { LoginPage } from './pages/LoginPage';
 import { MyDayPage } from './pages/MyDayPage';
 import { TeamPage } from './pages/TeamPage';
@@ -34,6 +37,9 @@ const router = createBrowserRouter([
         element: <AppLayout />,
         children: [
           { index: true, element: <MyDayPage /> },
+          { path: '/zakaznici', element: <CustomersPage /> },
+          { path: '/zakaznici/nova', element: <AddCompanyPage /> },
+          { path: '/zakaznici/:id', element: <CompanyPage /> },
           { path: '/tym', element: <TeamPage /> },
           { path: '/ucet', element: <AccountPage /> },
         ],

@@ -172,7 +172,9 @@ export function mapAresCompany(basic: AresBasic, res: AresRes | null, vr: AresVr
   const vrRecord = vr?.zaznamy?.find((z) => z.primarniZaznam) ?? vr?.zaznamy?.[0];
 
   const naceCodes = [...new Set(resRecord?.czNace ?? basic.czNace ?? basic.czNace2008 ?? [])].filter((c) => c !== '00');
-  const primaryNace = resRecord?.czNacePrevazujici ?? naceCodes[0] ?? null;
+  // „00“ = obor neuveden (živnostenský kód) – nepoužívat.
+  const prevailing = resRecord?.czNacePrevazujici;
+  const primaryNace = (prevailing && prevailing !== '00' ? prevailing : naceCodes[0]) ?? null;
   const employeeCategoryCode = resRecord?.statistickeUdaje?.kategoriePoctuPracovniku ?? null;
 
   const persons: RegistryPerson[] = [];

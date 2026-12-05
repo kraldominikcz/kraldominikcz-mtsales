@@ -93,8 +93,8 @@ Každý modul (oblast ze SPEC) je samostatný celek:
 | Modul | Fáze | Vlastní tabulky (zkráceně) |
 |---|---|---|
 | `auth`, `users` | 1 | users, user_roles, sessions, devices |
-| `customers` | 1 | companies, contacts, company_persons (ARES), company_links |
-| `services` | 1 | services (SIM/číslo, internet, TV, ostatní), competitor_offers |
+| `customers` | 1 | companies, contacts, company_persons, company_shareholders (ARES) |
+| `services` | 1 | services (SIM/číslo, internet, TV, ostatní; operátor vč. konkurence) |
 | `pipeline` | 1 | pipelines, stages, deals, deal_items, deal_stage_history |
 | `activities` | 1 | activities (hovor, e-mail, schůzka, poznámka, systémová) |
 | `calls` | 1 | call_attempts (stav „čeká na zápis“) |
@@ -124,8 +124,10 @@ Pravidla:
 - **Peníze** v haléřích (`bigint`), ceny B2B bez DPH, sazba DPH zvlášť. **Časy** v UTC, zobrazení Europe/Prague.
 - `companies`: ico (unikátní), dic, název, právní forma, adresa (strukturovaná), CZ-NACE kódy, owner_id,
   ares_synced_at. Statutáři z ARES jdou do `company_persons`.
-- `company_links`: vypočtená propojení (typ: obor / adresa / osoba / e-mailová doména / skupina, síla, zdroj).
-  Přepočítává se úlohou po změně firmy nebo kontaktu.
+- **Propojení firem** se počítají **při zobrazení** (SQL nad `company_persons`, `company_shareholders`,
+  adresním místem RÚIAN, doménami kontaktů a oborem) – vždy aktuální, žádná tabulka navíc (ADR A12).
+- `company_persons`: osoby z obchodního rejstříku; místo data narození jen `person_key`
+  = HMAC-SHA256(jméno | příjmení | datum narození) pro rozpoznání stejné osoby napříč firmami.
 - `services`: company_id, typ, telefonní číslo / ICCID, tarif, uživatel, měsíční cena, operátor,
   konec závazku, zdroj (ručně / vytěženo z dokumentu X).
 - `deals`: company, owner, stage, hodnota, očekávané uzavření, lost_reason, `next_task_id` (udržuje doména).
@@ -268,3 +270,4 @@ Na Mac Mini to jde pustit stejně.
 | A9 | 2026-11-23 | ~~UI: vlastní komponenty (Expo)~~ → nahrazeno A11 (Mantine) | nahrazeno |
 | A10 | 2026-11-23 | Web jako statická SPA za Caddy na stejné doméně jako `/api` (platí i po A11) | rozhodnuto (1a) |
 | A11 | 2026-12-05 | Jen web (Q30) → klient z Expo na React + Vite + PWA (service worker, web push), UI knihovna Mantine; Expo/iOS části (Keychain, Face ID, CallKit, Expo Push, EAS) odpadají | schváleno (Q32) |
+| A12 | 2026-12-05 | Propojení firem počítaná při zobrazení místo tabulky `company_links`; osoby z rejstříku bez data narození (jen HMAC otisk); ARES přes adaptér `CompanyRegistry` v `packages/integrations` | rozhodnuto (1b) |

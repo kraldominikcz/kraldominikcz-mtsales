@@ -4,6 +4,23 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), verzová
 
 ## [Unreleased]
 
+### Přidáno – krok 1b: zákazníci, kontakty, služby
+- **Zákazníci:** seznam (moji / všichni, hledání bez diakritiky podle názvu, IČO a města, počet SIM, měsíční
+  útrata, nejbližší konec závazku), přidání firmy **podle IČO nebo názvu z ARES** (adresa, právní forma, DIČ,
+  obor, počet zaměstnanců, datum vzniku, osoby z obchodního rejstříku, firemní společníci).
+- **Jedna firma = jedno IČO:** při pokusu o duplicitu aplikace ukáže, který kolega firmu má.
+- **Viditelnost (SPEC 5.1):** kartu, kontakty a služby vidí všichni; interní poznámku jen vlastník a manažer;
+  upravuje vlastník nebo manažer; předání zákazníka kolegovi; mazání jen manažer.
+- **Propojení firem:** stejná osoba (jednatel, společník – i u kolegů), stejná adresa (RÚIAN), skupina firem
+  (mateřská, dceřiné, sesterské), firemní e-mailová doména, stejný obor a kraj.
+- **Kontakty** (hlavní kontakt, telefon ve tvaru +420, klik = volání / e-mail) a **služby** (čísla a SIM,
+  internet, TV, ostatní; operátor včetně konkurence; tarif, uživatel, cena v Kč bez DPH, konec závazku
+  s barevným upozorněním 6 / 3 / 1 měsíc).
+- **GDPR:** datum narození osob z rejstříku se neukládá (jen otisk pro propojení), zobrazení detailu firmy
+  se zapisuje do audit logu.
+- Migrace `0002_customers_services` (nové tabulky) a `0003_search_extensions` (unaccent, pg_trgm).
+- Nový balíček `packages/integrations` (adaptér ARES, číselníky z ARES).
+
 ### Přidáno – přihlášení Face ID / Touch ID a firemní vzhled
 - **Passkey (WebAuthn):** po prvním přihlášení lze na zařízení zapnout přihlašování obličejem nebo otiskem prstu
   (Face ID, Touch ID, Windows Hello) – bez hesla a kódu z Authenticatoru. Nabídka v „Můj den“, správa v „Účet“.

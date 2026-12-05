@@ -80,6 +80,12 @@ describe('mapAresCompany', () => {
     expect(c.inInsolvency).toBe(false);
   });
 
+  it('obor „00“ (neuveden) se ignoruje i jako převažující', () => {
+    const c00 = mapAresCompany(basic, { zaznamy: [{ primarniZaznam: true, czNace: ['00'], czNacePrevazujici: '00' }] }, null);
+    expect(c00.primaryNace).toBeNull();
+    expect(c00.naceCodes).toEqual([]);
+  });
+
   it('bez RES a VR jen základ', () => {
     const only = mapAresCompany({ ...basic, czNace2008: ['00', '47'] }, null, null);
     expect(only.persons).toEqual([]);

@@ -90,6 +90,9 @@ importers:
       '@mantine/notifications':
         specifier: 9.8.2
         version: 9.8.2(@mantine/core@9.8.2(@mantine/hooks@9.8.2(react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(@mantine/hooks@9.8.2(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@mtsales/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
       '@mtsales/shared':
         specifier: workspace:*
         version: link:../../packages/shared

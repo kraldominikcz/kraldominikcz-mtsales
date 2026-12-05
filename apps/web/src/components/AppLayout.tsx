@@ -6,6 +6,7 @@ import { Logo } from './Logo';
 
 const NAV = [
   { to: '/', label: cs.nav.myDay },
+  { to: '/zakaznici', label: cs.nav.customers },
   { to: '/tym', label: cs.nav.team },
   { to: '/ucet', label: cs.nav.account },
 ] as const;
@@ -21,7 +22,7 @@ export function AppLayout() {
     <AppShell
       header={{ height: 56 }}
       navbar={{ width: 220, breakpoint: 'sm', collapsed: { mobile: true } }}
-      footer={{ height: 64, collapsed: !mobile }}
+      footer={mobile ? { height: 64 } : undefined}
       padding="md"
       styles={{ main: { background: 'var(--mantine-color-gray-0)' } }}
     >
@@ -45,11 +46,12 @@ export function AppLayout() {
       </AppShell.Navbar>
 
       <AppShell.Main>
-        <div style={{ maxWidth: 880, margin: '0 auto' }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
           <Outlet />
         </div>
       </AppShell.Main>
 
+      {mobile && (
       <AppShell.Footer style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         <Group grow h="100%" gap={0}>
           {NAV.map((item) => (
@@ -76,6 +78,7 @@ export function AppLayout() {
           ))}
         </Group>
       </AppShell.Footer>
+      )}
     </AppShell>
   );
 }
