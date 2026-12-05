@@ -1,9 +1,10 @@
-import { Alert, Badge, Button, Card, Center, Chip, Code, Group, Loader, Stack, Text, TextInput, Title } from '@mantine/core';
+import { Alert, Badge, Button, Card, Center, Chip, Code, Group, Loader, SimpleGrid, Stack, Text, TextInput, Title } from '@mantine/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { cs, ROLE_LABELS, ROLES, type Role, type UserDto } from '@mtsales/shared';
 import { errorMessage, useTRPC } from '../lib/trpc';
 import { useMe } from '../lib/useMe';
+import { ScoreRing, WeeklyBars } from '../components/Discipline';
 
 const formatDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString('cs-CZ', { dateStyle: 'short', timeStyle: 'short' }) : cs.users.never;
@@ -30,6 +31,10 @@ export function TeamPage() {
         <Title order={1}>{cs.users.title}</Title>
         {canManage && !adding && <Button onClick={() => setAdding(true)}>{cs.users.add}</Button>}
       </Group>
+      <TeamDiscipline />
+      <Title order={2} size="h3" mt="md">
+        Uživatelé
+      </Title>
       {users.error && <Alert color="red">{errorMessage(users.error)}</Alert>}
       {secret && <TempPasswordCard {...secret} onClose={() => setSecret(null)} />}
       {canManage && adding && (
@@ -259,5 +264,45 @@ function UserCard(props: {
         )}
       </Stack>
     </Card>
+  );
+}
+
+/** Disciplína týmu – vidí všichni, aby byl tlak stejný na všechny (SPEC 6.4.1). */
+function TeamDiscipline() {
+  const trpc = useTRPC();
+  const team = useQuery(trpc.discipline.team.queryOptions());
+  if (team.isLoading) return <Loader size="sm" />;
+  if (team.error) return <Alert color="red">{errorMessage(team.error)}</Alert>;
+  const list = team.data ?? [];
+  if (list.length === 0) return null;
+  return (
+    <Stack gap="xs">
+      <Title order={2} size="h3">
+        {cs.discipline.team}
+      </Title>
+      <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }}>
+        {list.map((m) => (
+          <Card key={m.userId} withBorder radius="lg" padding="md" data-testid="team-member">
+            <Group wrap="nowrap" align="flex-start">
+              <ScoreRing score={m.score} size={72} />
+              <Stack gap={6} style={{ flex: 1 }}>
+                <Text fw={700}>{m.name}</Text>
+                <Group gap={6}>
+                  {m.overdueTasks > 0 && (
+                    <Badge color="red" variant={m.blocked ? 'filled' : 'light'} size="sm">
+                      po termínu {m.overdueTasks}
+                    </Badge>
+                  )}
+                  <Badge color="gray" variant="light" size="sm">
+                    obchody {m.openDeals}
+                  </Badge>
+                </Group>
+                <WeeklyBars weekly={m.weekly} compact />
+              </Stack>
+            </Group>
+          </Card>
+        ))}
+      </SimpleGrid>
+    </Stack>
   );
 }

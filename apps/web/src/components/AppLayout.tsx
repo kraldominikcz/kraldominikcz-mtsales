@@ -2,20 +2,26 @@ import { AppShell, Group, NavLink, Text, UnstyledButton } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { cs } from '@mtsales/shared';
+import { useMe } from '../lib/useMe';
 import { Logo } from './Logo';
 
 const NAV = [
   { to: '/', label: cs.nav.myDay },
   { to: '/zakaznici', label: cs.nav.customers },
+  { to: '/obchody', label: cs.nav.deals },
   { to: '/tym', label: cs.nav.team },
   { to: '/ucet', label: cs.nav.account },
 ] as const;
+/** Jen na počítači; na telefonu vede odkaz z Účtu. */
+const SETTINGS = { to: '/nastaveni', label: cs.nav.settings } as const;
 
 /** Počítač: menu vlevo. Telefon: lišta dole jako v aplikaci. */
 export function AppLayout() {
   const mobile = useMediaQuery('(max-width: 48em)', false, { getInitialValueInEffect: false });
   const location = useLocation();
   const navigate = useNavigate();
+  const { can } = useMe();
+  const desktopNav = can('settings.manage') ? [...NAV, SETTINGS] : NAV;
   const isActive = (to: string) => (to === '/' ? location.pathname === '/' : location.pathname.startsWith(to));
 
   return (
@@ -33,7 +39,7 @@ export function AppLayout() {
       </AppShell.Header>
 
       <AppShell.Navbar p="sm">
-        {NAV.map((item) => (
+        {desktopNav.map((item) => (
           <NavLink
             key={item.to}
             label={item.label}
@@ -62,7 +68,7 @@ export function AppLayout() {
               h="100%"
               style={{ textAlign: 'center' }}
             >
-              <Text size="sm" fw={700} c={isActive(item.to) ? 'brand.6' : 'dimmed'}>
+              <Text size="xs" fw={700} c={isActive(item.to) ? 'brand.6' : 'dimmed'}>
                 {item.label}
               </Text>
               <div

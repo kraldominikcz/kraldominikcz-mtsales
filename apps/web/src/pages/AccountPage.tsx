@@ -2,10 +2,12 @@ import { Button, Card, Center, Loader, Stack, Text, Title } from '@mantine/core'
 import { cs, ROLE_LABELS } from '@mtsales/shared';
 import { PasskeysCard } from '../components/PasskeysCard';
 import { session } from '../lib/session';
+import { useNavigate } from 'react-router';
 import { useMe } from '../lib/useMe';
 
 export function AccountPage() {
-  const { me, isLoading } = useMe();
+  const { me, isLoading, can } = useMe();
+  const navigate = useNavigate();
   if (isLoading || !me)
     return (
       <Center p="xl">
@@ -23,6 +25,11 @@ export function AccountPage() {
         <Text c="dimmed">{me.roles.map((r) => ROLE_LABELS[r]).join(' · ')}</Text>
       </Card>
       <PasskeysCard />
+      {can('settings.manage') && (
+        <Button variant="default" onClick={() => navigate('/nastaveni')}>
+          {cs.nav.settings}
+        </Button>
+      )}
       <Button variant="default" onClick={() => void session.signOut()}>
         {cs.auth.logout}
       </Button>

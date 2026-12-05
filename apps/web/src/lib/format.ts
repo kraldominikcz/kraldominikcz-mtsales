@@ -9,6 +9,18 @@ export function formatDate(iso: string | null | undefined): string {
   return `${d}. ${m}. ${y}`;
 }
 
+/** Okamžik (ISO s časem) → „6. 12. 2026 9:05“ v čase Prahy. */
+export function formatDateTime(iso: string | null | undefined): string {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleString('cs-CZ', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Prague' });
+}
+
+/** Okamžik (ISO s časem) → kalendářní den v Praze „6. 12. 2026“. */
+export function formatPragueDay(iso: string | null | undefined): string {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'Europe/Prague' });
+}
+
 /** Barva a popis konce závazku (retence: 6, 3 a 1 měsíc). */
 export function commitmentBadge(iso: string | null): { color: string; label: string; status: CommitmentStatus } {
   const status = commitmentStatus(iso);

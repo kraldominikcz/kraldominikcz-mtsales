@@ -89,7 +89,6 @@ export const cs = {
   myDay: {
     title: 'Můj den',
     greeting: (name: string) => `Dobrý den, ${name}`,
-    placeholder: 'Tady brzy uvidíte úkoly po termínu, dnešní plán, nezapsané hovory a obchody bez dalšího kroku.',
   },
   customers: {
     title: 'Zákazníci',
@@ -115,7 +114,6 @@ export const cs = {
     noRelated: 'Žádná propojení zatím nejsou.',
     internalNote: 'Interní poznámka',
     internalNoteHint: 'Vidí jen vlastník firmy a manažeři.',
-    historySoon: 'Historie hovorů, schůzek, e-mailů a úkolů přibude v dalším kroku (1c).',
     insolvency: 'V insolvenci',
     dissolved: 'Zaniklá',
     readOnly: 'Firmu má jiný obchodník – můžete prohlížet, upravovat ji může vlastník nebo manažer.',

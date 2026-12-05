@@ -7,8 +7,11 @@ import { AccountPage } from './pages/AccountPage';
 import { AddCompanyPage } from './pages/customers/AddCompanyPage';
 import { CompanyPage } from './pages/customers/CompanyPage';
 import { CustomersPage } from './pages/customers/CustomersPage';
+import { DealPage } from './pages/deals/DealPage';
+import { DealsPage } from './pages/deals/DealsPage';
 import { LoginPage } from './pages/LoginPage';
 import { MyDayPage } from './pages/MyDayPage';
+import { SettingsPage } from './pages/SettingsPage';
 import { TeamPage } from './pages/TeamPage';
 
 export function FullScreenLoader() {
@@ -40,7 +43,10 @@ const router = createBrowserRouter([
           { path: '/zakaznici', element: <CustomersPage /> },
           { path: '/zakaznici/nova', element: <AddCompanyPage /> },
           { path: '/zakaznici/:id', element: <CompanyPage /> },
+          { path: '/obchody', element: <DealsPage /> },
+          { path: '/obchody/:id', element: <DealPage /> },
           { path: '/tym', element: <TeamPage /> },
+          { path: '/nastaveni', element: <SettingsPage /> },
           { path: '/ucet', element: <AccountPage /> },
         ],
       },

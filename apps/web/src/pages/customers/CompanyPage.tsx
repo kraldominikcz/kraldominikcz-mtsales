@@ -36,6 +36,7 @@ import { commitmentBadge, formatCzk, formatDate, formatPhone } from '../../lib/f
 import { errorMessage, useTRPC } from '../../lib/trpc';
 import { useMe } from '../../lib/useMe';
 import { ContactForm } from './ContactForm';
+import { HistoryTab } from './HistoryTab';
 import { ServiceForm } from './ServiceForm';
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -146,9 +147,7 @@ export function CompanyPage() {
           <ServicesTab company={c} onChanged={invalidate} />
         </Tabs.Panel>
         <Tabs.Panel value="history" pt="md">
-          <Card withBorder radius="lg" padding="lg">
-            <Text c="dimmed">{cs.customers.historySoon}</Text>
-          </Card>
+          <HistoryTab company={c} />
         </Tabs.Panel>
       </Tabs>
     </Stack>
