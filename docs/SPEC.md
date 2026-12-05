@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Verze specifikace | 1.0 (rozhodnuto top 10 otázek – web, 1b, Merk, pipeline, cíle) |
+| Verze specifikace | 1.1 (e-mail: schránky @vodafone.com) |
 | Stav | Schváleno – architektura, pravidla disciplíny, automatické follow-upy |
 | Vlastník | manageTOGETHER s.r.o. |
 
@@ -247,14 +247,23 @@ O víkendech a svátcích se neposílá nic (viz 6.4).
   a spárují se podle vlákna (conversationId) a interní hlavičky s ID nabídky.
 - Obchodníci **bez M365 schránky** (Q14): dokoupí se licence. Návrh **Microsoft 365 Business Basic**
   (schránka + Teams + OneDrive), minimum **Exchange Online Plan 1** (jen schránka). Pro aplikaci stačí obojí (Q20).
-- **Upřesnit (Q34): kdo spravuje schránky obchodníků?**
-  - **Vaše firemní M365** (např. `jan@managetogether.cz`): plné napojení přes Microsoft Graph, správce M365
-    jednou udělí souhlas aplikaci.
-  - **Schránka od Vodafonu** (`…@vodafone.cz`, spravuje Vodafone IT): napojení by musel povolit Vodafone –
-    nepravděpodobné. Náhradní řešení: **osobní „skrytá kopie“ (BCC) adresa** – kdo pošle nebo přepošle e-mail
-    s touto adresou ve skryté kopii, ten se uloží k zákazníkovi; nabídky by pak z aplikace odcházely z vaší
-    firemní domény.
-- Všechny e-maily zákazníkům jdou ze **schránky obchodníka přes M365**. Odpovědi tak chodí jemu a vše je
+- **Zjištěno (Q34): obchodníci mají schránky `@vodafone.com`, které spravuje Vodafone.** Aplikace se k nim
+  nemůže připojit bez souhlasu správců Vodafonu a odesílat z aplikace „jako @vodafone.com“ nelze (podvržený
+  odesílatel by skončil ve spamu a porušoval by pravidla Vodafonu). **Návrh (NÁVRH – čeká na OK, Q38–Q40):**
+  - **A – doporučeno: vlastní firemní schránka pro aplikaci** (např. `jan.novak@managetogether.cz`):
+    nabídky a automatické follow-upy odchází z aplikace z této schránky; odpovědi zákazníků se uloží do aplikace
+    **a zároveň se přepošlou do schránky @vodafone.com** (a/nebo si obchodník tuto schránku přidá do Outlooku
+    vedle vodafone.com). Potřeba: vlastní doména a Microsoft 365 pro manageTOGETHER (cca 4–6 € / osoba / měsíc).
+  - **B – doplněk k A: „skrytá kopie do mtSALES“** – každý obchodník má osobní adresu; když píše z Outlooku
+    @vodafone.com, dá ji do skryté kopie (BCC) a e-mail se uloží k zákazníkovi. Odpověď zákazníka na takový e-mail
+    přijde jen do vodafone.com – do aplikace ji obchodník přepošle (automatické přeposílání ven Vodafone nejspíš
+    blokuje).
+  - **C – zeptat se Vodafone IT**, zda povolí aplikaci přístup ke schránkám partnerů (Microsoft Graph). Pokud ano,
+    funguje vše přímo z @vodafone.com. Málo pravděpodobné, ale stojí za dotaz – text žádosti připraví Claude.
+  - **Dopad:** modul `email` – adaptér `MailProvider` má implementace „vlastní M365“ a „BCC/přeposlání“
+    (příjem přes webhook / sdílenou schránku); DB: e-mailové zprávy, osobní BCC adresy. Fáze 3, odhad +2–3 dny
+    oproti původnímu plánu.
+- Pokud vznikne vlastní M365 (varianta A): všechny e-maily zákazníkům jdou ze **schránky obchodníka přes M365**. Odpovědi tak chodí jemu a vše je
   i v Outlooku. Systémové e-maily (přehledy, upozornění pro tým) jdou ze sdílené schránky `mtsales@<doména>`,
   která licenci nepotřebuje. Žádná další e-mailová služba není potřeba.
 
@@ -421,7 +430,10 @@ Patří do **fáze 3**, kterou to zvětší odhadem o třetinu.
 | Q31 | App Store: neveřejná aplikace, nebo Custom App? | Odpadá (Q30). |
 | Q32 | Přestavět klienta na React + Vite? | **Ano** (A11). |
 | Q33 | Face ID / Touch ID přes passkey? | **Ano.** |
-| Q34 | E-mail: jsou schránky obchodníků ve vašem M365 (vlastní doména), nebo `@vodafone.cz` spravované Vodafonem? | – |
+| Q34 | E-mail: vlastní M365, nebo schránky spravované Vodafonem? | **Schránky `@vodafone.com` spravované Vodafonem.** |
+| Q38 | Smí obchodník psát zákazníkům z jiné adresy než @vodafone.com (pravidla Vodafonu pro partnery)? | – |
+| Q39 | Máte vlastní doménu (`managetogether.cz`) a e-mail na ní? Chcete ho pro aplikaci zřídit (varianta A)? | – |
+| Q40 | Zkusit požádat Vodafone IT o přístup aplikace ke schránkám (varianta C)? | – |
 | Q35 | Testovací verze na internetu (cloud, HTTPS)? | **Ano** – potřeba účet Hetzner (zadavatel) a doména. |
 | Q36 | Doména pro aplikaci: `app.<doména>` a `test.<doména>` – vlastníte `managetogether.cz`? | Návrh přijat; ověřit, že doménu vlastníte a máte přístup k DNS. |
 | Q37 | Ikona aplikace – varianta A/B/C/D? | – Barvy převzaty z loga manageTOGETHER (červená `#E60000`, šedá `#C1C1C1`); ikona zatím dočasná červená „mt SALES“. |
@@ -448,6 +460,7 @@ Všechny podklady (ceníky, vzory, provize, TV programy, loga, manuály, reporty
 | Datum | Verze | Změna |
 |---|---|---|
 | 2026-11-23 | 0.1 | Výchozí zadání |
+| 2026-12-05 | 1.1 | E-mail: schránky @vodafone.com spravuje Vodafone (Q34) → návrh variant A/B/C (6.7) |
 | 2026-12-05 | 1.0 | Rozhodnuto: React + Vite (Q32), passkey (Q33), 1b s ARES + veřejným rejstříkem, vlastní firemní DB + Merk jen na kontakty, testovací verze online, výchozí fáze, důvody prohry, týdenní cíle 50/8/5, kategorie produktů |
 | 2026-12-05 | 0.9 | E-mail: upřesnění, kdo spravuje schránky (Q34), náhradní řešení přes BCC adresu |
 | 2026-12-05 | 0.8 | Rozhodnutí: jen webová aplikace bez App Store (Q30); návrh passkey (Q33), přibližná délka hovoru, návrh A11 |
