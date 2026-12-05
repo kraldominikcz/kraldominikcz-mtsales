@@ -6,6 +6,10 @@ import type { AuthService } from '../modules/auth/auth.service';
 import type { PasskeysService } from '../modules/auth/passkeys.service';
 import type { CustomersService } from '../modules/customers/customers.service';
 import type { ServicesService } from '../modules/services/services.service';
+import type { ActivitiesService } from '../modules/activities/activities.service';
+import type { DisciplineService } from '../modules/discipline/discipline.service';
+import type { PipelineService } from '../modules/pipeline/pipeline.service';
+import type { TasksService } from '../modules/tasks/tasks.service';
 import type { UsersService } from '../modules/users/users.service';
 
 export type ClientKind = 'web' | 'native';
@@ -26,6 +30,10 @@ export interface Services {
   passkeys: PasskeysService;
   customers: CustomersService;
   services: ServicesService;
+  tasks: TasksService;
+  activities: ActivitiesService;
+  pipeline: PipelineService;
+  discipline: DisciplineService;
 }
 
 /** Abstrakce nad cookie s obnovovacím tokenem (web). V testech se nahrazuje. */

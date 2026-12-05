@@ -79,6 +79,9 @@ export function toServiceDto(s: typeof services.$inferSelect): ServiceDto {
 }
 
 export class CustomersService {
+  /** Kdo chce vědět o předání zákazníka (obchody, úkoly) – předávají se „i s historií“. */
+  readonly onTransfer: ((companyId: string, fromUserId: string, toUserId: string) => Promise<void>)[] = [];
+
   constructor(
     private readonly deps: AppDeps,
     private readonly audit: AuditService,
@@ -518,6 +521,7 @@ export class CustomersService {
       throw new TRPCError({ code: 'BAD_REQUEST', message: 'Firmu lze předat jen aktivnímu obchodníkovi nebo manažerovi.' });
     }
     await this.db.update(companies).set({ ownerId: input.ownerId }).where(eq(companies.id, c.id));
+    for (const handler of this.onTransfer) await handler(c.id, c.ownerId, input.ownerId);
     await this.audit.record({
       actorUserId: user.id,
       action: 'company.transfer',

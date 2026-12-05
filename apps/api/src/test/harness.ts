@@ -56,7 +56,7 @@ export async function createHarness() {
   }
   const { db, close } = createDb(TEST_DB_URL, { max: 3 });
   await db.execute(
-    sql`TRUNCATE audit_events, services, contacts, company_shareholders, company_persons, companies, passkeys, sessions, recovery_codes, user_roles, users RESTART IDENTITY CASCADE`,
+    sql`TRUNCATE audit_events, activity_targets, tasks, activities, deal_stage_history, deal_items, deals, services, contacts, company_shareholders, company_persons, companies, passkeys, sessions, recovery_codes, user_roles, users RESTART IDENTITY CASCADE`,
   );
   const clock = new Clock();
   const registry = new FakeRegistry();

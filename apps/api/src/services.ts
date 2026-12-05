@@ -4,6 +4,10 @@ import { AuthService } from './modules/auth/auth.service';
 import { PasskeysService } from './modules/auth/passkeys.service';
 import { CustomersService } from './modules/customers/customers.service';
 import { ServicesService } from './modules/services/services.service';
+import { ActivitiesService } from './modules/activities/activities.service';
+import { DisciplineService } from './modules/discipline/discipline.service';
+import { PipelineService } from './modules/pipeline/pipeline.service';
+import { TasksService } from './modules/tasks/tasks.service';
 import { UsersService } from './modules/users/users.service';
 import type { Services } from './trpc/context';
 
@@ -14,5 +18,16 @@ export function createServices(deps: AppDeps): Services {
   const passkeys = new PasskeysService(deps, audit, auth);
   const customers = new CustomersService(deps, audit);
   const servicesModule = new ServicesService(deps, audit, customers);
-  return { audit, auth, users, passkeys, customers, services: servicesModule };
+  const tasks = new TasksService(deps, audit);
+  const activities = new ActivitiesService(deps, audit, customers, tasks);
+  const pipeline = new PipelineService(deps, audit, customers, tasks, activities);
+  const discipline = new DisciplineService(deps, audit, tasks, pipeline, activities);
+  // Propojení modulů bez kruhových závislostí v konstruktorech.
+  activities.setDealLookup(pipeline.lookup);
+  pipeline.blockCheck = discipline.blockCheck;
+  customers.onTransfer.push(async (companyId, fromUserId, toUserId) => {
+    await pipeline.transferCompany(companyId, toUserId);
+    await tasks.transferCompany(companyId, fromUserId, toUserId);
+  });
+  return { audit, auth, users, passkeys, customers, services: servicesModule, tasks, activities, pipeline, discipline };
 }
