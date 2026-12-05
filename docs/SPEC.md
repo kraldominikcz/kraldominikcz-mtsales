@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Verze specifikace | 1.1 (e-mail: schránky @vodafone.com) |
+| Verze specifikace | 1.2 (e-mail bez správce Vodafonu, vzor nabídky) |
 | Stav | Schváleno – architektura, pravidla disciplíny, automatické follow-upy |
 | Vlastník | manageTOGETHER s.r.o. |
 
@@ -260,6 +260,15 @@ O víkendech a svátcích se neposílá nic (viz 6.4).
     blokuje).
   - **C – zeptat se Vodafone IT**, zda povolí aplikaci přístup ke schránkám partnerů (Microsoft Graph). Pokud ano,
     funguje vše přímo z @vodafone.com. Málo pravděpodobné, ale stojí za dotaz – text žádosti připraví Claude.
+  - **D – bez správce, hned (doporučeno do odpovědi Vodafonu):** nabídky jsou pod značkou Vodafone Business
+    s adresou @vodafone.com (viz vzor nabídky), proto e-maily odchází z Outlooku @vodafone.com:
+    - aplikace **připraví e-mail** (text ze šablony + PDF nabídky) a obchodník ho jedním klikem otevře
+      v Outlooku jako koncept a odešle; **skrytá kopie do mtSALES** je předvyplněná → e-mail se uloží k zákazníkovi,
+    - **odpověď zákazníka** obchodník jedním přeposláním na svou adresu mtSALES uloží do historie
+      (ruční přeposlání funguje i tam, kde je automatické zakázané),
+    - **automatické follow-upy (6.7.1)** v této variantě nejdou odeslat samy: aplikace v daný den připomene
+      a připraví text, obchodník odešle jedním klikem; když přijde odpověď (přeposlaná), sekvence se zastaví.
+    - Přechod na C nebo A později nic nerozbije – mění se jen adaptér `MailProvider`.
   - **Dopad:** modul `email` – adaptér `MailProvider` má implementace „vlastní M365“ a „BCC/přeposlání“
     (příjem přes webhook / sdílenou schránku); DB: e-mailové zprávy, osobní BCC adresy. Fáze 3, odhad +2–3 dny
     oproti původnímu plánu.
@@ -322,7 +331,12 @@ Patří do **fáze 3**, kterou to zvětší odhadem o třetinu.
 - Elektronický podpis nabídky/dodatku zákazníkem (navrhnout službu).
   - **Rozhodnuto (Q8):** firma má **DocuSign**. Pro aplikaci není nutný; napojení bude **volitelné**
     přes adaptér (odeslat k podpisu → stav podpisu → podepsané PDF do dokumentů).
-- Vzor nabídky dodá zadavatel do `podklady/02-vzor-nabidky/` (Q4).
+- **Vzor nabídky dodán** (`podklady/02-vzor-nabidky/`, 8 stran, značka Vodafone Business): souhrn (bonus na zařízení,
+  měsíčně po slevě, exkluzivní sleva, délka smlouvy, tabulka čísel a tarifů), sezónní akce a bonus na zařízení,
+  streaming, tarify (zvolené + další), pevný internet a roaming, Vodafone TV (základ + balíčky), **přehled TV programů**,
+  další kroky, obchodní podmínky a kontakt na obchodníka; patička „DŮVĚRNÉ“ na každé straně. Ceny bez DPH.
+  PDF bude generované z HTML šablony (Gotenberg) v tomto rozvržení; sekce se zapínají podle obsahu nabídky
+  (např. TV a TV programy jen při TV).
 - Seznam TV programů dodá zadavatel do `podklady/03-tv-programy/` (Q9). Seznam bude v aplikaci
   verzovaný podle TV balíčku.
 
@@ -431,7 +445,7 @@ Patří do **fáze 3**, kterou to zvětší odhadem o třetinu.
 | Q32 | Přestavět klienta na React + Vite? | **Ano** (A11). |
 | Q33 | Face ID / Touch ID přes passkey? | **Ano.** |
 | Q34 | E-mail: vlastní M365, nebo schránky spravované Vodafonem? | **Schránky `@vodafone.com` spravované Vodafonem.** |
-| Q38 | Smí obchodník psát zákazníkům z jiné adresy než @vodafone.com (pravidla Vodafonu pro partnery)? | – |
+| Q38 | Smí obchodník psát zákazníkům z jiné adresy než @vodafone.com? | Pravděpodobně ne – nabídky jsou pod značkou Vodafone Business s @vodafone.com → doporučena varianta D, souběžně dotaz C. |
 | Q39 | Máte vlastní doménu (`managetogether.cz`) a e-mail na ní? Chcete ho pro aplikaci zřídit (varianta A)? | – |
 | Q40 | Zkusit požádat Vodafone IT o přístup aplikace ke schránkám (varianta C)? | – |
 | Q35 | Testovací verze na internetu (cloud, HTTPS)? | **Ano** – potřeba účet Hetzner (zadavatel) a doména. |
@@ -460,6 +474,7 @@ Všechny podklady (ceníky, vzory, provize, TV programy, loga, manuály, reporty
 | Datum | Verze | Změna |
 |---|---|---|
 | 2026-11-23 | 0.1 | Výchozí zadání |
+| 2026-12-05 | 1.2 | E-mail: varianta D bez správce Vodafonu (koncept v Outlooku + skrytá kopie do mtSALES); vzor nabídky dodán (6.8) |
 | 2026-12-05 | 1.1 | E-mail: schránky @vodafone.com spravuje Vodafone (Q34) → návrh variant A/B/C (6.7) |
 | 2026-12-05 | 1.0 | Rozhodnuto: React + Vite (Q32), passkey (Q33), 1b s ARES + veřejným rejstříkem, vlastní firemní DB + Merk jen na kontakty, testovací verze online, výchozí fáze, důvody prohry, týdenní cíle 50/8/5, kategorie produktů |
 | 2026-12-05 | 0.9 | E-mail: upřesnění, kdo spravuje schránky (Q34), náhradní řešení přes BCC adresu |
