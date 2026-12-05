@@ -3,6 +3,7 @@ import type { Role } from '@mtsales/shared';
 import type { AppDeps } from '../deps';
 import type { AuditService } from '../modules/audit/audit.service';
 import type { AuthService } from '../modules/auth/auth.service';
+import type { PasskeysService } from '../modules/auth/passkeys.service';
 import type { UsersService } from '../modules/users/users.service';
 
 export type ClientKind = 'web' | 'native';
@@ -20,6 +21,7 @@ export interface Services {
   audit: AuditService;
   auth: AuthService;
   users: UsersService;
+  passkeys: PasskeysService;
 }
 
 /** Abstrakce nad cookie s obnovovacím tokenem (web). V testech se nahrazuje. */

@@ -22,6 +22,8 @@ export const testConfig: Config = {
   APP_ORIGINS: 'http://localhost:8081',
   COOKIE_SECURE: false,
   LOG_LEVEL: 'silent',
+  WEBAUTHN_RP_ID: 'localhost',
+  WEBAUTHN_ORIGINS: 'http://localhost:5173',
 };
 
 let migrated = false;
@@ -53,7 +55,7 @@ export async function createHarness() {
   }
   const { db, close } = createDb(TEST_DB_URL, { max: 3 });
   await db.execute(
-    sql`TRUNCATE audit_events, sessions, recovery_codes, user_roles, users RESTART IDENTITY CASCADE`,
+    sql`TRUNCATE audit_events, passkeys, sessions, recovery_codes, user_roles, users RESTART IDENTITY CASCADE`,
   );
   const clock = new Clock();
   const deps: AppDeps = {

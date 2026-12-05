@@ -214,11 +214,12 @@ export class AuthService {
     return this.completeLogin(user.id, client, input.deviceName, method);
   }
 
-  private async completeLogin(
+  /** Úspěšné přihlášení (po ověření druhého faktoru nebo passkey) → nová relace. */
+  async completeLogin(
     userId: string,
     client: ClientKind,
     deviceName?: string,
-    method: 'totp' | 'recovery' | 'setup' = 'setup',
+    method: 'totp' | 'recovery' | 'setup' | 'passkey' = 'setup',
   ): Promise<IssuedSession> {
     await this.db
       .update(users)
@@ -334,13 +335,13 @@ export class AuthService {
 
   // ---------------------------------------------------------------- ochrana proti hádání
 
-  private assertNotLocked(user: UserRow) {
+  assertNotLocked(user: UserRow) {
     if (user.lockedUntil && user.lockedUntil > this.deps.now()) {
       throw new TRPCError({ code: 'TOO_MANY_REQUESTS', message: cs.auth.accountLocked });
     }
   }
 
-  private async registerFailure(userId: string, reason: string) {
+  async registerFailure(userId: string, reason: string) {
     const [row] = await this.db
       .update(users)
       .set({ failedLoginCount: sql`${users.failedLoginCount} + 1` })

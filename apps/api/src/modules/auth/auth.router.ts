@@ -3,6 +3,9 @@ import {
   changeInitialPasswordInput,
   cs,
   loginInput,
+  passkeyIdInput,
+  passkeyLoginInput,
+  passkeyRegisterInput,
   refreshInput,
   totpSetupConfirmInput,
   totpSetupStartInput,
@@ -65,6 +68,13 @@ export const authRouter = router({
     return { ok: true as const };
   }),
 
+  /** Přihlášení Face ID / otiskem: 1) výzva, 2) ověření odpovědi prohlížeče. */
+  passkeyLoginOptions: publicProcedure.mutation(({ ctx }) => ctx.services.passkeys.loginOptions()),
+
+  passkeyLogin: publicProcedure.input(passkeyLoginInput).mutation(async ({ ctx, input }) => {
+    return deliver(ctx, await ctx.services.passkeys.login(input, ctx.client));
+  }),
+
   me: authedProcedure.query(({ ctx }) => ({
     id: ctx.user.id,
     email: ctx.user.email,
@@ -72,4 +82,17 @@ export const authRouter = router({
     roles: ctx.user.roles,
     permissions: [...ctx.user.permissions],
   })),
+});
+
+/** Správa vlastních passkey (přihlášený uživatel). */
+export const passkeysRouter = router({
+  list: authedProcedure.query(({ ctx }) => ctx.services.passkeys.list(ctx.user.id)),
+  registrationOptions: authedProcedure.mutation(({ ctx }) => ctx.services.passkeys.registrationOptions(ctx.user)),
+  register: authedProcedure
+    .input(passkeyRegisterInput)
+    .mutation(({ ctx, input }) => ctx.services.passkeys.register(ctx.user, input)),
+  remove: authedProcedure.input(passkeyIdInput).mutation(async ({ ctx, input }) => {
+    await ctx.services.passkeys.remove(ctx.user.id, input.id);
+    return { ok: true as const };
+  }),
 });

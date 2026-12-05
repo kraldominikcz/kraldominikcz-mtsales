@@ -60,3 +60,36 @@ export interface SessionTokens {
   /** Vrací se jen nativní aplikaci (iOS). Web dostává refresh token v httpOnly cookie. */
   refreshToken?: string;
 }
+
+// ---------------------------------------------------------------- passkey (Face ID / Touch ID / Windows Hello)
+
+/** Odpověď prohlížeče z WebAuthn; podrobně ji ověřuje knihovna na serveru. */
+export const webauthnResponseSchema = z.object({
+  id: z.string().min(1).max(1024),
+  rawId: z.string().min(1).max(1024),
+  type: z.literal('public-key'),
+  response: z.record(z.string(), z.unknown()),
+  clientExtensionResults: z.record(z.string(), z.unknown()).default({}),
+  authenticatorAttachment: z.string().optional(),
+});
+
+export const passkeyRegisterInput = z.object({
+  token: z.string().min(1),
+  response: webauthnResponseSchema,
+  deviceName: z.string().trim().max(100).optional(),
+});
+
+export const passkeyLoginInput = z.object({
+  token: z.string().min(1),
+  response: webauthnResponseSchema,
+  deviceName: z.string().trim().max(100).optional(),
+});
+
+export const passkeyIdInput = z.object({ id: z.uuid() });
+
+export interface PasskeyDto {
+  id: string;
+  deviceName: string | null;
+  createdAt: string;
+  lastUsedAt: string | null;
+}

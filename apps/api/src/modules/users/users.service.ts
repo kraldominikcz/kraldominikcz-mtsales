@@ -1,6 +1,6 @@
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, inArray, ne } from 'drizzle-orm';
-import { recoveryCodes, userRoles, users } from '@mtsales/db';
+import { passkeys, recoveryCodes, userRoles, users } from '@mtsales/db';
 import { cs, type Role, type UserDto } from '@mtsales/shared';
 import type { AppDeps } from '../../deps';
 import { temporaryPassword } from '../../lib/crypto';
@@ -129,7 +129,7 @@ export class UsersService {
     return this.get(input.id);
   }
 
-  /** Nové dočasné heslo, vypnutí 2FA a odhlášení ze všech zařízení (ztracený telefon, zapomenuté heslo). */
+  /** Nové dočasné heslo, vypnutí 2FA, smazání passkey a odhlášení ze všech zařízení (ztracený telefon, zapomenuté heslo). */
   async resetCredentials(id: string, actorId: string): Promise<{ temporaryPassword: string }> {
     await this.get(id);
     const password = temporaryPassword();
@@ -149,6 +149,7 @@ export class UsersService {
         })
         .where(eq(users.id, id));
       await tx.delete(recoveryCodes).where(eq(recoveryCodes.userId, id));
+      await tx.delete(passkeys).where(eq(passkeys.userId, id));
     });
     await this.auth.revokeAllSessions(id);
     await this.audit.record({ actorUserId: actorId, action: 'user.reset_credentials', entityType: 'user', entityId: id });

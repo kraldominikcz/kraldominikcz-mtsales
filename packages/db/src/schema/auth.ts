@@ -1,6 +1,8 @@
 import { sql } from 'drizzle-orm';
 import {
+  bigint,
   boolean,
+  jsonb,
   index,
   integer,
   pgEnum,
@@ -97,4 +99,25 @@ export const sessions = pgTable(
     uniqueIndex('sessions_refresh_token_hash_unique').on(t.refreshTokenHash),
     index('sessions_user_idx').on(t.userId),
   ],
+);
+
+/** Passkey (WebAuthn) – přihlášení Face ID / Touch ID / Windows Hello. Veřejný klíč není tajný. */
+export const passkeys = pgTable(
+  'passkeys',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** ID přihlašovacího údaje (base64url) – posílá ho prohlížeč při přihlášení. */
+    credentialId: text('credential_id').notNull(),
+    /** Veřejný klíč (COSE, base64url). */
+    publicKey: text('public_key').notNull(),
+    counter: bigint('counter', { mode: 'number' }).notNull().default(0),
+    transports: jsonb('transports').$type<string[]>(),
+    deviceName: text('device_name'),
+    createdAt: createdAt(),
+    lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
+  },
+  (t) => [uniqueIndex('passkeys_credential_id_unique').on(t.credentialId), index('passkeys_user_idx').on(t.userId)],
 );

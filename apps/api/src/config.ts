@@ -17,6 +17,10 @@ const schema = z.object({
     .enum(['true', 'false'])
     .default('false')
     .transform((v) => v === 'true'),
+  /** Passkey: doména aplikace (bez https://), např. app.managetogether.cz; lokálně localhost. */
+  WEBAUTHN_RP_ID: z.string().default('localhost'),
+  /** Passkey: povolené adresy aplikace; prázdné = APP_ORIGINS. */
+  WEBAUTHN_ORIGINS: z.string().optional(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 
