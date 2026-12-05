@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Verze specifikace | 1.4 (osobní domény obchodníků) |
+| Verze specifikace | 1.5 (weby obchodníků) |
 | Stav | Schváleno – architektura, pravidla disciplíny, automatické follow-upy |
 | Vlastník | manageTOGETHER s.r.o. |
 
@@ -411,6 +411,34 @@ Patří do **fáze 3**, kterou to zvětší odhadem o třetinu.
 - V aplikaci ho spravuje manažer; import z Excelu, **verzovaný** (nabídka si drží verzi ceníku,
   ze které vznikla).
 
+### 6.16 Weby obchodníků – leady, doporučení, recenze (NÁVRH – čeká na OK, Q44–Q47)
+Každý obchodník má vlastní web na své doméně (6.7 E, např. `dominik-kral.cz`). Základem je existující
+**„Šablona webu obchodníka“** (artefakt zadavatele): úvod se statistikami, O mně, 12 služeb, kalkulačka úspory,
+Proč se mnou, **Doporučte nás** (odměna 2 000 Kč), **Recenze**, **Kontakt** (poptávka), patička s provozovatelem
+manageTOGETHER s.r.o. Formuláře šablony zatím nikam neodesílají – napojí se na mtSALES.
+
+- **Jedna šablona, data z mtSALES:** v aplikaci sekce „Můj web“ – jméno, kontakty, působnost, roky praxe,
+  počet klientů, text O mně, fotka; manažer spravuje společné části (služby, ceny v kalkulačce, odměnu za doporučení).
+  Změna se na webu projeví okamžitě, bez programátora.
+- **Poptávka a kalkulačka → lead v pipeline** přiděleném majiteli webu (zdroj „web“, výsledek kalkulačky v poznámce),
+  okamžité upozornění obchodníkovi (push + e-mail), kontrola duplicit podle IČO/e-mailu (i u kolegů).
+- **Doporučení → lead + aktivita „Doporučení“ (6.4.3)** u doporučitele; evidence odměny: nárok vzniká
+  po vyhraném obchodu, stav „čeká / vyplaceno“.
+- **Recenze:** po vyhraném obchodu (resp. aktivaci) aplikace pošle zákazníkovi žádost o hodnocení (e-mail / SMS /
+  WhatsApp) s odkazem na formulář na webu obchodníka → hodnocení se uloží jako „ke schválení“ → obchodník nebo
+  manažer schválí → objeví se na webu. Jen se souhlasem se zveřejněním. Navazuje na NPS (B7).
+- **Provoz:** všechny weby na stejném serveru jako aplikace (Caddy, automatické HTTPS pro každou doménu),
+  formuláře odesílají na `/api/public/…` na stejné doméně webu. Ochrana proti spamu (skryté pole, limit odeslání,
+  kontrola rychlosti vyplnění), bez sledovacích cookies → bez cookie lišty.
+- **GDPR:** souhlas ve formulářích, stránka „Zásady ochrany osobních údajů“ (provozovatel manageTOGETHER),
+  doporučitel potvrzuje souhlas doporučeného; nevyužité leady se po stanovené době anonymizují.
+- **Vzhled:** šablona má zatím tyrkysovou a oranžovou → návrh převést na firemní červenou (Q45); ukázkové recenze
+  nahradí skutečné z aplikace.
+- **Dopad:** nové moduly `websites` (profily webů, generování), `leads` (veřejný příjem poptávek, doporučení,
+  antispam), `reviews` (žádosti, schvalování); DB: profily webů, poptávky, doporučení a odměny, recenze.
+  Navazuje na pipeline (1c), notifikace (1d) a domény (6.7 E). **Odhad ~2 týdny**, návrh zařadit jako samostatný
+  krok hned po fázi 1 (leady potřebují pipeline).
+
 ### 6.15 Data na startu (Q6)
 - **Začínáme od nuly**, bez hromadného importu. Zákazníky a data přidáváme postupně, přechod z původního
   způsobu práce je postupný. Import z Excelu/CSV (6.1) zůstává, ale ne jako priorita fáze 1.
@@ -471,6 +499,10 @@ Patří do **fáze 3**, kterou to zvětší odhadem o třetinu.
 | Q41 | Osobní domény (E): kdo je bude vlastnit – firma, nebo obchodník? | – (doporučeno firma) |
 | Q42 | Osobní domény (E): tvar adresy – `jmeno@jmeno-prijmeni.cz` místo `vodafone@…`? | – |
 | Q43 | Osobní domény (E): poskytovatel e-mailu – jeden Microsoft 365 pro všechny domény? | – (doporučeno) |
+| Q44 | Weby obchodníků (6.16): postaví a provozuje Claude ze šablony, obsah z mtSALES? | – |
+| Q45 | Weby: převést šablonu do firemní červené (jako aplikace)? | – |
+| Q46 | Weby: evidovat odměny za doporučení v aplikaci (nárok / vyplaceno)? Výše 2 000 Kč platí? | – |
+| Q47 | Weby: zařadit jako samostatný krok hned po fázi 1? | – |
 | Q35 | Testovací verze na internetu (cloud, HTTPS)? | **Ano** – potřeba účet Hetzner (zadavatel) a doména. |
 | Q36 | Doména pro aplikaci: `app.<doména>` a `test.<doména>` – vlastníte `managetogether.cz`? | Návrh přijat; ověřit, že doménu vlastníte a máte přístup k DNS. |
 | Q37 | Ikona aplikace – varianta A/B/C/D? | – Barvy převzaty z loga manageTOGETHER (červená `#E60000`, šedá `#C1C1C1`); ikona zatím dočasná červená „mt SALES“. |
@@ -497,6 +529,7 @@ Všechny podklady (ceníky, vzory, provize, TV programy, loga, manuály, reporty
 | Datum | Verze | Změna |
 |---|---|---|
 | 2026-11-23 | 0.1 | Výchozí zadání |
+| 2026-12-05 | 1.5 | Weby obchodníků (6.16): šablona + napojení poptávek, doporučení a recenzí na mtSALES |
 | 2026-12-05 | 1.4 | E-mail: návrh zadavatele – osobní doména každého obchodníka (varianta E), doporučení a otázky Q41–Q43 |
 | 2026-12-05 | 1.3 | Doména pro e-maily k nabídkám: doporučení (subdoména managetogether.cz) |
 | 2026-12-05 | 1.2 | E-mail: varianta D bez správce Vodafonu (koncept v Outlooku + skrytá kopie do mtSALES); vzor nabídky dodán (6.8) |
