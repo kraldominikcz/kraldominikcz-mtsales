@@ -4,6 +4,13 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), verzová
 
 ## [Unreleased]
 
+### Přidáno – přihlášení Face ID / Touch ID a firemní vzhled
+- **Passkey (WebAuthn):** po prvním přihlášení lze na zařízení zapnout přihlašování obličejem nebo otiskem prstu
+  (Face ID, Touch ID, Windows Hello) – bez hesla a kódu z Authenticatoru. Nabídka v „Můj den“, správa v „Účet“.
+  Obnovení přístupu manažerem passkey smaže. Migrace `0001_passkeys` (jen nová tabulka).
+- **Firemní vzhled:** logo manageTOGETHER a barvy z loga (červená `#E60000`, šedá `#C1C1C1`); dočasná ikona aplikace
+  v červené.
+
 ### Změněno – jen webová aplikace (SPEC 3.1, ADR A11)
 - Aplikace přestavěna z Expo (React Native) na **webovou aplikaci React + Vite + Mantine** pro Safari a Chrome.
 - **PWA:** manifest, ikony (dočasně varianta A z návrhu), service worker – lze „Přidat na plochu“ / „Nainstalovat“,

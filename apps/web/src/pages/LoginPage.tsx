@@ -1,9 +1,10 @@
-import { Alert, Box, Button, Card, Center, Code, PasswordInput, PinInput, SimpleGrid, Stack, Text, TextInput, Title } from '@mantine/core';
+import { Alert, Box, Button, Card, Center, Code, Divider, PasswordInput, PinInput, SimpleGrid, Stack, Text, TextInput, Title } from '@mantine/core';
 import { useMutation } from '@tanstack/react-query';
 import { QRCodeSVG } from 'qrcode.react';
 import { useState, type FormEvent } from 'react';
 import { cs, PASSWORD_MIN_LENGTH, type LoginResult, type SessionTokens } from '@mtsales/shared';
 import { Logo } from '../components/Logo';
+import { isCancelled, loginWithPasskey, passkeysSupported } from '../lib/passkeys';
 import { session } from '../lib/session';
 import { errorMessage, isSessionExpired, useTRPC } from '../lib/trpc';
 
@@ -79,6 +80,13 @@ function CredentialsStep(props: { onResult: (r: LoginResult) => void; onError: (
   const login = useMutation(trpc.auth.login.mutationOptions());
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const passkey = useMutation({
+    mutationFn: () => loginWithPasskey(DEVICE_NAME),
+    onSuccess: (tokens) => session.signIn(tokens),
+    onError: (e) => {
+      if (!isCancelled(e)) props.onError(e);
+    },
+  });
   const submit = (e: FormEvent) => {
     e.preventDefault();
     login.mutate({ email, password, deviceName: DEVICE_NAME }, { onSuccess: props.onResult, onError: props.onError });
@@ -87,6 +95,14 @@ function CredentialsStep(props: { onResult: (r: LoginResult) => void; onError: (
     <form onSubmit={submit}>
       <Stack>
         <Title order={2}>{cs.auth.title}</Title>
+        {passkeysSupported() && (
+          <>
+            <Button variant="light" size="md" fullWidth loading={passkey.isPending} onClick={() => passkey.mutate()}>
+              {cs.auth.passkeyLogin}
+            </Button>
+            <Divider label={cs.auth.passkeyOr} labelPosition="center" />
+          </>
+        )}
         <TextInput
           label={cs.auth.email}
           type="email"

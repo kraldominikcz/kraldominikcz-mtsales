@@ -39,7 +39,7 @@ aplikace běží dál, jen vytěžování čeká ve frontě.
 | Monorepo | **pnpm workspaces + Turborepo** | rychlé, sdílené typy mezi appkou a API, cache buildů |
 | Jazyk | **TypeScript** (strict) všude | jeden jazyk, typová kontrola napříč klientem i serverem |
 | Klient | **React 19 + Vite** (SPA), **React Router**, PWA (manifest + service worker) | jen web (Q30); Safari i Chrome, instalace na plochu, rychlé načítání (ADR A11) |
-| UI | **Mantine** (komponenty, formuláře, tabulky, notifikace; později data, grafy) | hotové přístupné komponenty pro CRM (tabulky, kanban, výběry), téma v barvách firmy |
+| UI | **Mantine** (komponenty, formuláře, tabulky, notifikace; později data, grafy) | hotové přístupné komponenty pro CRM (tabulky, kanban, výběry), téma v barvách firmy (červená `#E60000`) |
 | Data na klientu | **TanStack Query** + tRPC klient | cache, offline-tolerantní čtení, automatické obnovování |
 | API | **Fastify + tRPC**, validace **Zod** | end-to-end typy bez generování kódu; Fastify pro REST webhooky |
 | DB | **PostgreSQL 16** | relační data, fulltext, JSONB pro vytěžená data |
@@ -51,6 +51,7 @@ aplikace běží dál, jen vytěžování čeká ve frontě.
 | E-mail | **Microsoft Graph API** | posílání ze schránky obchodníka, zachytávání odpovědí webhookem |
 | Push | **Web Push / VAPID** (service worker) + **e-mail** | na iPhonu web push jen u aplikace přidané na plochu → důležité vždy i e-mailem |
 | Lokální AI | **Ollama** nativně na macOS (Metal GPU) + OCR (Tesseract `ces` / Apple Vision) | Docker na macOS nemá přístup ke GPU, proto AI běží mimo Docker |
+| Passkey | **SimpleWebAuthn** (server + prohlížeč), ověření uživatele povinné, výzva v podepsaném tokenu | Face ID / Touch ID / Windows Hello v Safari i Chrome |
 | Logy | **pino** s redakcí osobních údajů | v logu jen ID, nikdy jména/čísla/e-maily |
 | Testy | **Vitest** (logika + API proti reálnému Postgres v Dockeru), Playwright (web e2e) | |
 | CI | **GitHub Actions**: lint, typecheck, testy, kontrola migrací | |

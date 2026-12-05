@@ -60,7 +60,7 @@ export function AppLayout() {
               h="100%"
               style={{ textAlign: 'center' }}
             >
-              <Text size="sm" fw={700} c={isActive(item.to) ? 'brand.8' : 'dimmed'}>
+              <Text size="sm" fw={700} c={isActive(item.to) ? 'brand.6' : 'dimmed'}>
                 {item.label}
               </Text>
               <div
@@ -69,7 +69,7 @@ export function AppLayout() {
                   width: 28,
                   height: 3,
                   borderRadius: 2,
-                  background: isActive(item.to) ? 'var(--mantine-color-accent-5)' : 'transparent',
+                  background: isActive(item.to) ? 'var(--mantine-color-brand-6)' : 'transparent',
                 }}
               />
             </UnstyledButton>

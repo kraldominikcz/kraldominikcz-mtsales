@@ -424,7 +424,7 @@ Patří do **fáze 3**, kterou to zvětší odhadem o třetinu.
 | Q34 | E-mail: jsou schránky obchodníků ve vašem M365 (vlastní doména), nebo `@vodafone.cz` spravované Vodafonem? | – |
 | Q35 | Testovací verze na internetu (cloud, HTTPS)? | **Ano** – potřeba účet Hetzner (zadavatel) a doména. |
 | Q36 | Doména pro aplikaci: `app.<doména>` a `test.<doména>` – vlastníte `managetogether.cz`? | Návrh přijat; ověřit, že doménu vlastníte a máte přístup k DNS. |
-| Q37 | Ikona aplikace – varianta A/B/C/D? | – (zatím barvy návrhu: tmavě modrá `#0F2340`, oranžová `#FF6B35`) |
+| Q37 | Ikona aplikace – varianta A/B/C/D? | – Barvy převzaty z loga manageTOGETHER (červená `#E60000`, šedá `#C1C1C1`); ikona zatím dočasná červená „mt SALES“. |
 
 ## 10. Podklady od zadavatele
 
