@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Verze specifikace | 0.7 (App Store + webová aplikace v prohlížeči) |
+| Verze specifikace | 0.8 (jen webová aplikace, bez App Store) |
 | Stav | Schváleno – architektura, pravidla disciplíny, automatické follow-upy |
 | Vlastník | manageTOGETHER s.r.o. |
 
@@ -32,34 +32,24 @@
 ## 3. Technologie (výchozí návrh, finální volba v ARCHITECTURE.md)
 
 - TypeScript monorepo
-- Expo (React Native) + Expo Router: jeden kód pro iOS i web
+- ~~Expo (React Native) + Expo Router: jeden kód pro iOS i web~~ → **jen webová aplikace (PWA)**, technologie viz ARCHITECTURE (návrh A11)
 - Backend: Node.js (TypeScript) + PostgreSQL
-- Notifikace: Expo Push (iOS) + web push + e-mail
-- iOS sestavení: EAS Build + TestFlight
+- Notifikace: web push + e-mail
 - Vše spustitelné přes Docker
 
-### 3.1 Platformy a distribuce (NÁVRH upřesnění – čeká na OK, Q30–Q31)
-Požadavek zadavatele: aplikace bude v **App Store** a zároveň bude **fungovat v prohlížeči** (Safari, Google Chrome),
-kde bude vypadat jako aplikace.
-
-Jeden kód (Expo) dává obě podoby:
-- **iPhone – nativní aplikace z App Store.** Face ID, délka hovoru přes CallKit, spolehlivé push notifikace.
-- **Webová aplikace (PWA) v Safari a Chrome** – na počítači i v telefonu:
-  - lze ji „Přidat na plochu“ (Safari) / „Nainstalovat“ (Chrome): vlastní ikona, otevírá se na celou obrazovku
-    bez lišty prohlížeče, vypadá jako aplikace,
-  - web push notifikace (na iPhonu jen u aplikace přidané na plochu, iOS 16.4+),
-  - aktualizace okamžitě, bez App Store.
-- Co ve webové verzi nejde: zjištění délky hovoru (CallKit) – hovor se zapisuje ručně; Face ID jen přes passkeys
-  (lze doplnit později).
-- **Neděláme** App Store aplikaci, která je jen „obalený web“: Apple takové aplikace zpravidla odmítá (pravidlo 4.2)
-  a přišli bychom o nativní funkce.
-- **Distribuce v App Store:** interní aplikace pro 8 lidí → **neveřejná (unlisted) aplikace** (dostupná jen přes odkaz)
-  nebo **Custom App přes Apple Business Manager**. Testování předem přes TestFlight. Apple při kontrole vyžaduje
-  testovací účet.
-- **Podporované prohlížeče:** Safari (macOS, iOS) a Google Chrome (macOS, Windows, Android) v aktuálních verzích.
-  Testy webu poběží v Chromiu i WebKitu (jádro Safari).
-- **Dopad:** PWA (manifest, ikony, instalace, offline úvodní obrazovka) +1–2 dny v kroku 1d spolu s notifikacemi;
-  ikona aplikace (vybrat variantu z návrhu); distribuce v App Store ve fázi 7. Databáze a moduly beze změny.
+### 3.1 Platformy a distribuce (rozhodnuto – Q30)
+**Jen webová aplikace, bez App Store.** Běží v **Safari** (Mac, iPhone, iPad) a **Google Chrome** (Mac, Windows,
+Android) v aktuálních verzích a vypadá jako aplikace (PWA):
+- „Přidat na plochu“ (Safari) / „Nainstalovat“ (Chrome): vlastní ikona, celá obrazovka bez lišty prohlížeče.
+- Web push notifikace: Chrome vždy; na iPhonu a iPadu jen u aplikace přidané na plochu (iOS 16.4+).
+  Proto jsou ranní/večerní přehledy a důležité připomínky vždy i e-mailem.
+- Aktualizace okamžitě, bez schvalování Applem; žádný Apple Developer účet.
+- **Odpadá:** zjištění délky hovoru přes CallKit (jen nativní aplikace) → délka hovoru přibližně (6.6).
+- **Face ID / Touch ID:** přes **passkey** (WebAuthn) – návrh v 5 (Q33).
+- Testy webu poběží v Chromiu i WebKitu (jádro Safari).
+- **Dopad:** klientská aplikace se doporučuje přestavět z Expo na čistý web (React + Vite) – návrh A11 v ARCHITECTURE,
+  odhad 1–2 dny (dotčeny jen obrazovky kroku 1a; API, databáze a logika beze změny). PWA (instalace, ikona)
+  +1–2 dny v kroku 1d. Fáze 7 bez App Store a TestFlightu.
 
 ## 4. Hosting
 
@@ -82,7 +72,9 @@ Jeden kód (Expo) dává obě podoby:
   **stejná pravidla a stejný tlak** jako pro ostatní obchodníky (viz 6.4.1).
 - Každý uživatel má volitelně nastaveného **nadřízeného**, kterému chodí eskalace.
 - Přihlášení: **vlastní přihlášení aplikace pro všechny** – e-mail + heslo + 2FA kódem z **Microsoft Authenticator**
-  (TOTP); na iPhonu po prvním přihlášení **Face ID** (Q12). Účet M365 není podmínkou (Q14: nemají ho všichni).
+  (TOTP). **Face ID / Touch ID / Windows Hello přes passkey** (NÁVRH, Q33): po prvním přihlášení si uživatel
+  na zařízení uloží passkey a dál se přihlašuje jen otiskem/obličejem; TOTP zůstává pro první přihlášení
+  a nové zařízení. Účet M365 není podmínkou (Q14: nemají ho všichni).
 
 ### 5.1 Viditelnost firem mezi obchodníky (Q11)
 - Obchodníci **vidí i firmy, které řeší kolegové**, aby nevznikaly duplicity a dalo se navázat na souvislosti.
@@ -236,7 +228,8 @@ O víkendech a svátcích se neposílá nic (viz 6.4).
 - Aplikace zapíše pokus o hovor (kdo, komu, kdy) do historie.
 - Po návratu do aplikace hned zobrazí formulář: výsledek, poznámka, další krok, posun v pipeline.
 - Když obchodník aktivitu nezapíše, připomene mu to notifikací (např. po 15 min).
-- Na iOS zkusit zjistit délku hovoru přes CallKit (`CXCallObserver`), pokud to v Expo jde.
+- ~~CallKit~~ (jen nativní aplikace, Q30): **přibližná délka hovoru** = doba od kliknutí na číslo do návratu do aplikace;
+  ve formuláři je předvyplněná, označená „přibližně“ a dá se opravit.
 - **Omezení:** iOS nedovoluje nahrávat hovory ani číst výpis hovorů – neimplementovat.
 - Na webu: `tel:` odkaz + ruční zápis.
 
@@ -377,7 +370,7 @@ Patří do **fáze 3**, kterou to zvětší odhadem o třetinu.
 | 4 | Dokumenty | vytěžování, srovnávací kalkulačka | čeká |
 | 5 | Provize a reporty | | čeká |
 | 6 | CRM / backoffice | napojení + přenos čísel | čeká |
-| 7 | Nasazení | Mac Mini nebo cloud + TestFlight | čeká |
+| 7 | Nasazení | cloud v EU, zálohy, instalace webové aplikace na zařízení týmu | čeká |
 
 ## 9. Otevřené otázky
 
@@ -412,8 +405,10 @@ Patří do **fáze 3**, kterou to zvětší odhadem o třetinu.
 | Q27 | Merk.cz: zařadit obohacení dat a propojení do kroku 1b? | – |
 | Q28 | Vlastní firemní databáze (6.1.2): stavět, a v jakém rozsahu? Zůstává Merk, nebo ho chcete nahradit? | – |
 | Q29 | Které funkce Merku dnes reálně používáte (hledání firem, kontakty, finance, hlídání, export)? | – |
-| Q30 | Platformy (3.1): nativní iOS aplikace v App Store + webová aplikace (PWA) v Safari a Chrome – souhlasí? | – |
-| Q31 | App Store: neveřejná (unlisted) aplikace, nebo Custom App přes Apple Business Manager? | – |
+| Q30 | Platformy (3.1)? | **Jen webová aplikace (PWA) v Safari a Chrome, bez App Store.** |
+| Q31 | App Store: neveřejná aplikace, nebo Custom App? | Odpadá (Q30). |
+| Q32 | Přestavět klienta z Expo na čistý web React + Vite (ARCHITECTURE A11)? | – |
+| Q33 | Face ID / Touch ID přes passkey místo zadávání kódu při každém přihlášení? | – |
 
 ## 10. Podklady od zadavatele
 
@@ -429,8 +424,6 @@ Všechny podklady (ceníky, vzory, provize, TV programy, loga, manuály, reporty
 | Dokoupit M365 licence lidem bez schránky (Q20) | před fází 3 | Business Basic nebo Exchange Online Plan 1 |
 | Ověření firmy v Meta Business + číslo pro WhatsApp Business | před fází 3 | ověření může trvat několik dní |
 | Účet Hetzner Cloud (firemní) | fáze 7, ideálně dřív kvůli testovacímu prostředí | |
-| Apple Developer Program – organizace (99 USD/rok) | před TestFlightem (fáze 7) | vyžaduje **D-U-N-S číslo** firmy; vyřízení trvá dny až týdny, začít s předstihem |
-| Apple Business Manager (zdarma) | jen pokud zvolíte Custom App (Q31) | stejné D-U-N-S číslo |
 | Nahrát podklady do `podklady/` | průběžně, ceník a vzor nabídky před fází 3 | žádné osobní údaje zákazníků, jen anonymizované vzory |
 
 ## 12. Historie změn specifikace
@@ -438,6 +431,7 @@ Všechny podklady (ceníky, vzory, provize, TV programy, loga, manuály, reporty
 | Datum | Verze | Změna |
 |---|---|---|
 | 2026-11-23 | 0.1 | Výchozí zadání |
+| 2026-12-05 | 0.8 | Rozhodnutí: jen webová aplikace bez App Store (Q30); návrh passkey (Q33), přibližná délka hovoru, návrh A11 |
 | 2026-12-05 | 0.7 | Platformy a distribuce (3.1): App Store + PWA v Safari a Chrome |
 | 2026-11-24 | 0.6 | Návrh vlastní firemní databáze z veřejných zdrojů (6.1.2) jako varianta k Merku |
 | 2026-11-23 | 0.5 | Návrh napojení na Merk.cz (6.1.1) – obohacení firem, propojení, hledání nových zákazníků, hlídání změn |
