@@ -9,7 +9,6 @@
   "scripts": {
     "dev": "turbo run dev --parallel",
     "dev:api": "pnpm --filter @mtsales/api dev",
-    "dev:app": "pnpm --filter @mtsales/app dev",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
@@ -17,7 +16,8 @@
     "format:check": "prettier --check .",
     "db:generate": "pnpm --filter @mtsales/db generate",
     "db:migrate": "pnpm --filter @mtsales/db migrate",
-    "db:seed": "pnpm --filter @mtsales/api seed"
+    "db:seed": "pnpm --filter @mtsales/api seed",
+    "dev:web": "pnpm --filter @mtsales/web dev"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

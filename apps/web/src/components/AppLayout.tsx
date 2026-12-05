@@ -1,0 +1,81 @@
+import { AppShell, Group, NavLink, Text, UnstyledButton } from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
+import { Outlet, useLocation, useNavigate } from 'react-router';
+import { cs } from '@mtsales/shared';
+import { Logo } from './Logo';
+
+const NAV = [
+  { to: '/', label: cs.nav.myDay },
+  { to: '/tym', label: cs.nav.team },
+  { to: '/ucet', label: cs.nav.account },
+] as const;
+
+/** Počítač: menu vlevo. Telefon: lišta dole jako v aplikaci. */
+export function AppLayout() {
+  const mobile = useMediaQuery('(max-width: 48em)', false, { getInitialValueInEffect: false });
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isActive = (to: string) => (to === '/' ? location.pathname === '/' : location.pathname.startsWith(to));
+
+  return (
+    <AppShell
+      header={{ height: 56 }}
+      navbar={{ width: 220, breakpoint: 'sm', collapsed: { mobile: true } }}
+      footer={{ height: 64, collapsed: !mobile }}
+      padding="md"
+      styles={{ main: { background: 'var(--mantine-color-gray-0)' } }}
+    >
+      <AppShell.Header px="md">
+        <Group h="100%">
+          <Logo />
+        </Group>
+      </AppShell.Header>
+
+      <AppShell.Navbar p="sm">
+        {NAV.map((item) => (
+          <NavLink
+            key={item.to}
+            label={item.label}
+            active={isActive(item.to)}
+            onClick={() => navigate(item.to)}
+            variant="filled"
+            style={{ borderRadius: 8 }}
+          />
+        ))}
+      </AppShell.Navbar>
+
+      <AppShell.Main>
+        <div style={{ maxWidth: 880, margin: '0 auto' }}>
+          <Outlet />
+        </div>
+      </AppShell.Main>
+
+      <AppShell.Footer style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+        <Group grow h="100%" gap={0}>
+          {NAV.map((item) => (
+            <UnstyledButton
+              key={item.to}
+              onClick={() => navigate(item.to)}
+              aria-current={isActive(item.to) ? 'page' : undefined}
+              h="100%"
+              style={{ textAlign: 'center' }}
+            >
+              <Text size="sm" fw={700} c={isActive(item.to) ? 'brand.8' : 'dimmed'}>
+                {item.label}
+              </Text>
+              <div
+                style={{
+                  margin: '4px auto 0',
+                  width: 28,
+                  height: 3,
+                  borderRadius: 2,
+                  background: isActive(item.to) ? 'var(--mantine-color-accent-5)' : 'transparent',
+                }}
+              />
+            </UnstyledButton>
+          ))}
+        </Group>
+      </AppShell.Footer>
+    </AppShell>
+  );
+}

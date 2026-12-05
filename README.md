@@ -1,6 +1,7 @@
 # mtSALES
 
-Interní obchodní aplikace (lehké CRM) manageTOGETHER s.r.o. pro iOS a web.
+Interní obchodní aplikace (lehké CRM) manageTOGETHER s.r.o. – webová aplikace pro Safari a Chrome
+(počítač i telefon, lze „přidat na plochu“ a používat jako aplikaci).
 
 - Specifikace: [docs/SPEC.md](docs/SPEC.md)
 - Architektura: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
@@ -12,7 +13,7 @@ Interní obchodní aplikace (lehké CRM) manageTOGETHER s.r.o. pro iOS a web.
 ## Struktura
 
 ```
-apps/app        Expo aplikace (iOS + web)
+apps/web        webová aplikace (React + Vite, PWA)
 apps/api        API server (Fastify + tRPC)
 packages/db     databázové schéma a migrace (Drizzle)
 packages/domain business pravidla (pracovní kalendář, oprávnění, …)
@@ -38,25 +39,29 @@ docker compose -f infra/docker-compose.yml exec api node dist/scripts/seed.js
 
 Poslední příkaz vypíše **dočasné heslo**. Otevři <http://localhost:8080> a přihlas se.
 
-## Spuštění – varianta B: vývojový režim (web + iPhone přes Expo Go)
+## Spuštění – varianta B: vývojový režim
 
 Potřebuješ Node.js 22, pnpm (`corepack enable`) a Docker.
 
 ```bash
 pnpm install
 cp .env.example .env                     # vyplň jako výše
-cp apps/app/.env.example apps/app/.env   # adresa API pro aplikaci
 docker compose -f infra/docker-compose.yml up -d postgres
 pnpm db:migrate
 pnpm db:seed                             # vypíše dočasné heslo
 
 pnpm dev:api                             # terminál 1 – API na portu 3000
-pnpm dev:app                             # terminál 2 – Expo: „w“ otevře web
+pnpm dev:web                             # terminál 2 – aplikace na http://localhost:5173
 ```
 
-**iPhone:** nainstaluj z App Store aplikaci **Expo Go**, v `apps/app/.env` nastav
-`EXPO_PUBLIC_API_URL=http://<IP-adresa-Macu>:3000` a naskenuj QR kód z terminálu fotoaparátem iPhonu.
-iPhone a Mac musí být ve stejné Wi-Fi. (IP adresu Macu najdeš v Nastavení → Wi-Fi → Podrobnosti.)
+## Aplikace na telefonu (iPhone / Android)
+
+Aplikace se neinstaluje z App Store – otevře se v prohlížeči a přidá na plochu:
+- **iPhone (Safari):** otevři adresu aplikace → tlačítko Sdílet → **Přidat na plochu**.
+- **Android / počítač (Chrome):** v adresním řádku ikona **Nainstalovat** (nebo menu → Nainstalovat aplikaci).
+
+Na telefonu to funguje až s testovací/produkční verzí na internetu (HTTPS) – v místní síti bez HTTPS
+prohlížeč instalaci, notifikace ani Face ID nepovolí.
 
 ## Kontroly
 

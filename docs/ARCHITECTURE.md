@@ -7,9 +7,9 @@
 
 ```
                 ┌────────────────────── Cloud EU (Hetzner, DE) ───────────────────────┐
- iPhone app ──┐ │  Caddy (HTTPS, Let's Encrypt)                                        │
- (Expo, iOS)  ├─┼─▶ /        → web aplikace (statický export Expo web)                 │
- Prohlížeč ───┘ │    /api     → API server (Node.js, Fastify + tRPC)                   │
+ Safari ──────┐ │  Caddy (HTTPS, Let's Encrypt)                                        │
+ Chrome  ──────┼─┼─▶ /        → webová aplikace (React + Vite, PWA, statické soubory)   │
+ (PC i mobil)──┘ │    /api     → API server (Node.js, Fastify + tRPC)                   │
                 │    /hooks   → webhooky (Microsoft Graph, DocuSign, …)                │
                 │                                                                      │
                 │  Job worker (pg-boss: plánované úlohy, notifikace, eskalace)         │
@@ -22,8 +22,8 @@
                 │  ai-worker: stáhne úlohu → OCR + lokální LLM (Ollama) → vrátí JSON     │
                 │  backup-puller: každou noc stáhne šifrované zálohy DB + dokumentů      │
                 └────────────────────────────────────────────────────────────────────────┘
- Externí služby: ARES (IČO), Microsoft Graph (přihlášení, e-mail), Expo Push / APNs,
-                 Web Push, DocuSign (volitelně), CRM adaptér (volitelně)
+ Externí služby: ARES a další veřejné rejstříky, Microsoft Graph (e-mail, kalendář), Web Push,
+                 WhatsApp/SMS brána, DocuSign (volitelně), Merk API (kontakty), CRM adaptér (volitelně)
 ```
 
 **Klíčová vlastnost:** Mac Mini nemá **žádný otevřený port** do internetu. Vše iniciuje sám
@@ -32,15 +32,14 @@ aplikace běží dál, jen vytěžování čeká ve frontě.
 
 ## 2. Technologie a zdůvodnění
 
-> **Pozor:** zadavatel rozhodl „jen webová aplikace, bez App Store“ (SPEC 3.1). Řádky o Expo, iOS, Keychain,
-> CallKit, Expo Push a EAS se po schválení A11 nahradí webovým klientem.
+> Zadavatel rozhodl „jen webová aplikace, bez App Store“ (SPEC 3.1) → klient je čistý web (ADR A11).
 
 | Oblast | Volba | Proč |
 |---|---|---|
 | Monorepo | **pnpm workspaces + Turborepo** | rychlé, sdílené typy mezi appkou a API, cache buildů |
 | Jazyk | **TypeScript** (strict) všude | jeden jazyk, typová kontrola napříč klientem i serverem |
-| Klient | **Expo SDK + Expo Router** (iOS + web z jednoho kódu) | dle zadání; nativní moduly přes Expo Modules API |
-| UI | React Native + **vlastní malá sada komponent** (`apps/app/src/ui`) | bez další knihovny; stačí pro formuláře a seznamy, snadno se přebarví podle firemní identity (ADR A9) |
+| Klient | **React 19 + Vite** (SPA), **React Router**, PWA (manifest + service worker) | jen web (Q30); Safari i Chrome, instalace na plochu, rychlé načítání (ADR A11) |
+| UI | **Mantine** (komponenty, formuláře, tabulky, notifikace; později data, grafy) | hotové přístupné komponenty pro CRM (tabulky, kanban, výběry), téma v barvách firmy |
 | Data na klientu | **TanStack Query** + tRPC klient | cache, offline-tolerantní čtení, automatické obnovování |
 | API | **Fastify + tRPC**, validace **Zod** | end-to-end typy bez generování kódu; Fastify pro REST webhooky |
 | DB | **PostgreSQL 16** | relační data, fulltext, JSONB pro vytěžená data |
@@ -50,12 +49,11 @@ aplikace běží dál, jen vytěžování čeká ve frontě.
 | Soubory | **S3-kompatibilní úložiště** (Hetzner Object Storage; lokálně MinIO) | levné, oddělené od serveru, šifrování na straně serveru |
 | Fulltext | PostgreSQL FTS (`unaccent` + `simple`) + `pg_trgm` | čeština bez diakritiky, překlepy; pro 8 uživatelů bohatě stačí |
 | E-mail | **Microsoft Graph API** | posílání ze schránky obchodníka, zachytávání odpovědí webhookem |
-| Push | **Expo Push** (iOS), **Web Push / VAPID** (web), e-mail přes Graph | dle zadání, jeden modul `notifications` se 3 kanály |
+| Push | **Web Push / VAPID** (service worker) + **e-mail** | na iPhonu web push jen u aplikace přidané na plochu → důležité vždy i e-mailem |
 | Lokální AI | **Ollama** nativně na macOS (Metal GPU) + OCR (Tesseract `ces` / Apple Vision) | Docker na macOS nemá přístup ke GPU, proto AI běží mimo Docker |
 | Logy | **pino** s redakcí osobních údajů | v logu jen ID, nikdy jména/čísla/e-maily |
 | Testy | **Vitest** (logika + API proti reálnému Postgres v Dockeru), Playwright (web e2e) | |
 | CI | **GitHub Actions**: lint, typecheck, testy, kontrola migrací | |
-| iOS build | **EAS Build + TestFlight** | dle zadání |
 
 Odchylky od zadání: žádné zásadní. Přidávám pg-boss (místo Redis/BullMQ, o jednu službu méně)
 a Gotenberg pro PDF.
@@ -64,10 +62,11 @@ a Gotenberg pro PDF.
 
 ```
 apps/
-  app/                 Expo aplikace (iOS + web), Expo Router
-    app/               obrazovky (routy) – (auth), (tabs)/muj-den, zakaznici, pipeline, ukoly, …
-    modules/           UI po modulech (customers, pipeline, calls, …)
-    native/call-observer/  Expo modul ve Swiftu (CXCallObserver), na webu prázdná implementace
+  web/                 webová aplikace (React + Vite, PWA)
+    src/pages/         obrazovky (Přihlášení, Můj den, Tým, Účet, později Zákazníci, Pipeline, …)
+    src/components/    sdílené komponenty (rozvržení, logo, …)
+    src/lib/           relace, tRPC klient, hooky
+    public/            manifest, service worker, ikony
   api/                 Fastify + tRPC server
     src/modules/<modul>/   router.ts, service.ts, repo.ts, jobs.ts, events.ts, *.test.ts
   ai-worker/           běží na Mac Mini: stahuje úlohy vytěžování, volá Ollama, vrací výsledek
@@ -153,8 +152,10 @@ Pravidla:
 - Ochrana: omezení počtu pokusů, zablokování účtu manažerem, odhlášení všech zařízení.
 - **M365 se připojuje zvlášť** (ve fázi 3): obchodník jednou klikne „Připojit Outlook“ a aplikace získá oprávnění
   k jeho schránce a kalendáři přes Graph API. Přihlášení do aplikace na M365 nezávisí.
-- **iPhone:** po prvním přihlášení se obnovovací token uloží do Keychain (`expo-secure-store`) a odemyká se
-  **Face ID** (`expo-local-authentication`). Přístupový token je krátkodobý (15 min).
+- **Relace v prohlížeči:** obnovovací token v httpOnly cookie (`SameSite=Lax`, `Secure` v produkci), přístupový
+  token jen v paměti (15 min). Web i API na stejné doméně → žádné CORS.
+- **Face ID / Touch ID / Windows Hello:** passkey (WebAuthn) jako rychlé přihlášení po prvním přihlášení heslem
+  + kódem z Authenticatoru (Q33).
 - **Role a oprávnění:** RBAC v API. Každá procedura deklaruje oprávnění a filtr dat (vlastní / všechny /
   omezený pohled na cizí firmu dle SPEC 5.1). Testováno.
 - **Šifrování:** TLS všude; šifrovaný disk na Mac Mini (FileVault); dokumenty v S3 šifrované;
@@ -162,19 +163,17 @@ Pravidla:
 - **Audit log:** zápis i čtení detailu firmy/kontaktu/dokumentu. Manažer má v aplikaci přehled.
 - **GDPR:** export údajů osoby (JSON + PDF); výmaz = anonymizace kontaktu a jeho aktivit.
   Dokumenty, kde osoba figuruje, se označí k ručnímu posouzení. Logy aplikace bez osobních údajů (redakce v pino).
-- **Data v EU:** server i úložiště v Hetzner DE/FI, M365 tenant v EU, Expo Push přenáší jen text notifikace
+- **Data v EU:** server i úložiště v Hetzner DE/FI, M365 tenant v EU, web push přenáší jen text notifikace
   (bez osobních údajů, např. „Máš 3 úkoly po termínu“).
 
 ## 7. Volání (fáze 1)
 
 1. Klik na číslo → API založí `call_attempt` (kdo, komu, kdy, stav `pending_log`) → otevře se `tel:`.
-2. Současně se naplánuje lokální notifikace za 15 min („Zapiš hovor s …“). Server má pojistku: nezapsané
-   pokusy se objeví v připomínce v 16:30 a ve skóre disciplíny.
-3. Návrat do aplikace (`AppState` → active) → hned formulář: výsledek, poznámka, další krok, posun fáze.
-4. **iOS délka hovoru:** vlastní Expo modul (Swift, `CXCallObserver`). Jde to, ale jen v **dev buildu / EAS
-   buildu**, ne v Expo Go. Délku zachytí, pokud aplikace běží v pozadí. Když ji iOS mezitím ukončí,
-   délka se nevyplní a obchodník ji zadá ručně. Výpis hovorů ani nahrávání se nedělá (iOS to nedovoluje).
-5. Web: `tel:` + ruční zápis.
+2. Server naplánuje připomínku za 15 min („Zapiš hovor s …“, web push + e-mail), pokud hovor do té doby
+   nebude zapsaný. Nezapsané pokusy se objeví i ve večerním přehledu a ve skóre disciplíny.
+3. Návrat do aplikace (`visibilitychange` / `pageshow`) → hned formulář: výsledek, poznámka, další krok, posun fáze.
+4. **Délka hovoru přibližně:** doba od kliknutí do návratu do aplikace, předvyplněná a označená „přibližně“,
+   lze opravit. (Přesnou délku přes CallKit umí jen nativní aplikace – odpadá, Q30.)
 
 ## 8. E-mail přes Microsoft 365 (fáze 3)
 
@@ -240,18 +239,18 @@ Na Mac Mini to jde pustit stejně.
 - **Unit testy** `packages/domain`: všechna pravidla (fáze, další krok, eskalace, skóre, retence, provize).
 - **Integrační testy API** proti reálnému Postgres v Dockeru: oprávnění (kdo co vidí), migrace, ARES (mock).
 - **E2E (web, Playwright)**: přihlášení → firma z ARES → obchod → hovor → úkol.
-- **iOS**: testování přes Expo Go (vše kromě CallKit). Dev build s CallKit lze sestavit na Mac Mini
-  (Xcode, i s bezplatným Apple ID pro vlastní iPhone). TestFlight až s Apple Developer účtem.
+- **Prohlížeče:** E2E v Chromiu (Chrome) a WebKitu (Safari); ruční kontrola na iPhonu v Safari a jako aplikace
+  přidaná na plochu (testovací verze na internetu, HTTPS).
 - CI na každý push; migrace se v CI aplikují na prázdnou DB i na DB z předchozí verze.
 
 ## 12. Plán fáze 1 (rozdělení na kroky se zastávkami)
 
 | Krok | Obsah | Jak otestuješ |
 |---|---|---|
-| 1a | monorepo, Docker, CI, DB + migrace, přihlášení (M365 nebo záložní), role, prázdná appka | web: přihlásíš se, vidíš svou roli |
+| 1a | monorepo, Docker, CI, DB + migrace, přihlášení, role, tým; přestavba na web (React + Vite, PWA), passkey | web: přihlásíš se, vidíš svou roli, Face ID |
 | 1b | firmy + kontakty + ARES + viditelnost + propojení, evidence služeb | založíš firmu z IČO, přidáš SIM |
 | 1c | pipeline (kanban + seznam, nastavitelné fáze), aktivity, úkoly, pravidla disciplíny | zkusíš posunout obchod bez aktivity |
-| 1d | notifikace (push/web/e-mail), ranní přehled, eskalace, volání + formulář po hovoru, CallKit | iPhone: zavoláš, vrátíš se, zapíšeš |
+| 1d | notifikace (web push + e-mail), přehledy, eskalace, volání + formulář po hovoru, PWA instalace | iPhone (aplikace na ploše): zavoláš, vrátíš se, zapíšeš |
 
 ## 13. Rozhodnutí (ADR log)
 
@@ -265,6 +264,6 @@ Na Mac Mini to jde pustit stejně.
 | A6 | 2026-11-23 | Automatická cloudová záloha vytěžování (Claude API) při výpadku Mac Mini | rozhodnuto (Q16), podmínka DPA |
 | A7 | 2026-11-23 | Pracovní kalendář ČR v `domain`; žádné notifikace o víkendech/svátcích | rozhodnuto (Q17) |
 | A8 | 2026-11-23 | Veškerá pošta přes M365 (schránky obchodníků + sdílená schránka), bez další e-mailové služby | schváleno |
-| A9 | 2026-11-23 | UI: vlastní komponenty místo Tamagui/NativeWind (méně závislostí, Expo SDK 58 kompatibilita) | rozhodnuto (1a) |
-| A10 | 2026-11-23 | Web jako statická SPA (Expo `web.output: single`) za Caddy na stejné doméně jako `/api` | rozhodnuto (1a) |
-| A11 | 2026-12-05 | **NÁVRH:** jen web (Q30) → klient z Expo na React + Vite + PWA (service worker, web push), UI knihovna Mantine; Expo/iOS části (Keychain, Face ID, CallKit, Expo Push, EAS) odpadají | schváleno (Q32) |
+| A9 | 2026-11-23 | ~~UI: vlastní komponenty (Expo)~~ → nahrazeno A11 (Mantine) | nahrazeno |
+| A10 | 2026-11-23 | Web jako statická SPA za Caddy na stejné doméně jako `/api` (platí i po A11) | rozhodnuto (1a) |
+| A11 | 2026-12-05 | Jen web (Q30) → klient z Expo na React + Vite + PWA (service worker, web push), UI knihovna Mantine; Expo/iOS části (Keychain, Face ID, CallKit, Expo Push, EAS) odpadají | schváleno (Q32) |

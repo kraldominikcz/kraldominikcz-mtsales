@@ -17,7 +17,7 @@ Interní obchodní aplikace (lehké CRM) manageTOGETHER s.r.o. pro iOS a web. U�
    a napiš, **jak to zadavatel otestuje** (konkrétní kroky).
 
 ## Struktura a modularita
-- Monorepo pnpm + Turborepo: `apps/app` (Expo iOS + web), `apps/api` (Fastify + tRPC), `apps/ai-worker`,
+- Monorepo pnpm + Turborepo: `apps/web` (webová aplikace React + Vite, PWA), `apps/api` (Fastify + tRPC), `apps/ai-worker`,
   `packages/db` (Drizzle schéma + migrace), `packages/domain` (čistá business logika), `packages/shared`
   (Zod schémata, typy, české texty), `packages/integrations` (adaptéry).
 - Každá oblast je **samostatný modul** (`apps/api/src/modules/<modul>/`, `packages/db/src/schema/<modul>.ts`).
@@ -51,9 +51,11 @@ Interní obchodní aplikace (lehké CRM) manageTOGETHER s.r.o. pro iOS a web. U�
 - Před commitem: `pnpm typecheck && pnpm test`.
 
 ## Prostředí
-- Expo SDK 58, React Native 0.88, React 19, TypeScript 6 (výchozí `types` je prázdné → `"types": ["node"]` v tsconfig).
-- Verze Expo balíčků ber z `node_modules/expo/bundledNativeModules.json` (`npx expo install` potřebuje servery Expo).
-- Trasy aplikace jsou v `apps/app/src/app/` (Expo Router), ostatní kód mimo tuto složku.
+- **Jen webová aplikace** (Safari + Chrome, PWA), žádná nativní aplikace ani App Store (SPEC 3.1).
+- React 19, Vite 8, React Router 7, Mantine 9, TanStack Query + tRPC, TypeScript 6
+  (výchozí `types` je prázdné → `"types": [...]` v tsconfig).
+- Nové závislosti: verze starší alespoň 2 týdny, ověřit API v typových definicích v `node_modules`.
+- Service worker (`apps/web/public/sw.js`) **nikdy neukládá odpovědi `/api`** (osobní údaje).
 
 ## Git
 - Malé commity s jasným popisem v češtině, prefix podle typu: `feat:`, `fix:`, `docs:`, `test:`, `chore:`, `refactor:`.
@@ -66,6 +68,6 @@ docker compose -f infra/docker-compose.yml up -d postgres   # PostgreSQL pro vý
 pnpm db:migrate              # aplikovat migrace
 pnpm db:seed                 # první manažerský účet (viz .env.example)
 pnpm dev:api                 # API (port 3000)
-pnpm dev:app                 # Expo (w = web, QR = iPhone v Expo Go)
+pnpm dev:web                 # webová aplikace na http://localhost:5173 (proxy /api → 3000)
 pnpm typecheck && pnpm test  # kontrola
 ```

@@ -1,0 +1,51 @@
+import { Center, Loader } from '@mantine/core';
+import { useEffect } from 'react';
+import { createBrowserRouter, Navigate, Outlet, RouterProvider } from 'react-router';
+import { AppLayout } from './components/AppLayout';
+import { session, useSessionStatus } from './lib/session';
+import { AccountPage } from './pages/AccountPage';
+import { LoginPage } from './pages/LoginPage';
+import { MyDayPage } from './pages/MyDayPage';
+import { TeamPage } from './pages/TeamPage';
+
+export function FullScreenLoader() {
+  return (
+    <Center h="100dvh">
+      <Loader />
+    </Center>
+  );
+}
+
+/** Pouští dál jen přihlášené (nebo jen nepřihlášené pro /prihlaseni). */
+function Guard({ signedIn }: { signedIn: boolean }) {
+  const status = useSessionStatus();
+  if (status === 'loading') return <FullScreenLoader />;
+  if (signedIn && status !== 'signedIn') return <Navigate to="/prihlaseni" replace />;
+  if (!signedIn && status === 'signedIn') return <Navigate to="/" replace />;
+  return <Outlet />;
+}
+
+const router = createBrowserRouter([
+  { element: <Guard signedIn={false} />, children: [{ path: '/prihlaseni', element: <LoginPage /> }] },
+  {
+    element: <Guard signedIn />,
+    children: [
+      {
+        element: <AppLayout />,
+        children: [
+          { index: true, element: <MyDayPage /> },
+          { path: '/tym', element: <TeamPage /> },
+          { path: '/ucet', element: <AccountPage /> },
+        ],
+      },
+    ],
+  },
+  { path: '*', element: <Navigate to="/" replace /> },
+]);
+
+export function App() {
+  useEffect(() => {
+    void session.bootstrap();
+  }, []);
+  return <RouterProvider router={router} />;
+}

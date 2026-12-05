@@ -4,6 +4,14 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), verzová
 
 ## [Unreleased]
 
+### Změněno – jen webová aplikace (SPEC 3.1, ADR A11)
+- Aplikace přestavěna z Expo (React Native) na **webovou aplikaci React + Vite + Mantine** pro Safari a Chrome.
+- **PWA:** manifest, ikony (dočasně varianta A z návrhu), service worker – lze „Přidat na plochu“ / „Nainstalovat“,
+  otevírá se na celou obrazovku. Odpovědi API se nikdy neukládají do mezipaměti.
+- Na telefonu spodní lišta jako v aplikaci, na počítači menu vlevo.
+- Odstraněno: Expo, iOS Keychain, Face ID přes nativní modul (nahradí passkey), CallKit.
+- Docker image webu: Caddy s dlouhou mezipamětí pro soubory s otiskem, HTML a service worker vždy čerstvé.
+
 ### Přidáno – fáze 1a (základ)
 - Monorepo (pnpm + Turborepo, TypeScript): `apps/app`, `apps/api`, `packages/db|domain|shared`.
 - **Přihlášení:** e-mail + heslo (argon2id) + kód z Microsoft Authenticator (TOTP), 10 záložních kódů,
