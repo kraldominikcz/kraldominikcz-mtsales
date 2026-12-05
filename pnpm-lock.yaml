@@ -156,6 +156,19 @@ importers:
         specifier: workspace:*
         version: link:../shared
 
+  packages/integrations:
+    dependencies:
+      '@mtsales/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
+      vitest:
+        specifier: ^5.1.1
+        version: 5.1.1(@types/node@26.6.6)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(terser@5.51.4)(tsx@4.23.15))
+
   packages/shared:
     dependencies:
       zod:
