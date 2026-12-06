@@ -12,7 +12,7 @@
  (PC i mobil)──┘ │    /api     → API server (Node.js, Fastify + tRPC)                   │
                 │    /hooks   → webhooky (Microsoft Graph, DocuSign, …)                │
                 │                                                                      │
-                │  Job worker (pg-boss: plánované úlohy, notifikace, eskalace)         │
+                │  Plánovač v API (přehledy, eskalace, připomínky; zámek v DB – A15)   │
                 │  PostgreSQL 16  ── WAL archiv ─▶ Object Storage (jiná lokalita)      │
                 │  Gotenberg (HTML → PDF nabídek)                                      │
                 │  Dokumenty ─────────────────▶ Object Storage (S3, šifrováno)         │
@@ -44,7 +44,7 @@ aplikace běží dál, jen vytěžování čeká ve frontě.
 | API | **Fastify + tRPC**, validace **Zod** | end-to-end typy bez generování kódu; Fastify pro REST webhooky |
 | DB | **PostgreSQL 16** | relační data, fulltext, JSONB pro vytěžená data |
 | ORM / migrace | **Drizzle ORM + drizzle-kit** (SQL migrace v gitu) | migrace jsou čitelné SQL soubory, žádná „magie“, snadná revize |
-| Fronta / plánovač | **pg-boss** (nad PostgreSQL) | žádný Redis navíc; cron v časové zóně Europe/Prague, retry, deduplikace |
+| Plánovač | **vlastní plánovač v API** nad PostgreSQL (`job_runs`), ADR A15; pg-boss až pro fronty (automatiky, vytěžování) | žádný Redis ani další služba; termíny v čase Europe/Prague, každý termín jen jednou i při více serverech |
 | PDF | **Gotenberg** (Chromium v kontejneru), šablony v HTML/React | přesné PDF s logem, TV stránka jako komponenta |
 | Soubory | **S3-kompatibilní úložiště** (Hetzner Object Storage; lokálně MinIO) | levné, oddělené od serveru, šifrování na straně serveru |
 | Fulltext | PostgreSQL FTS (`unaccent` + `simple`) + `pg_trgm` | čeština bez diakritiky, překlepy; pro 8 uživatelů bohatě stačí |
@@ -56,8 +56,8 @@ aplikace běží dál, jen vytěžování čeká ve frontě.
 | Testy | **Vitest** (logika + API proti reálnému Postgres v Dockeru), Playwright (web e2e) | |
 | CI | **GitHub Actions**: lint, typecheck, testy, kontrola migrací | |
 
-Odchylky od zadání: žádné zásadní. Přidávám pg-boss (místo Redis/BullMQ, o jednu službu méně)
-a Gotenberg pro PDF.
+Odchylky od zadání: žádné zásadní. Přidávám Gotenberg pro PDF; plánované úlohy běží v API (A15),
+fronta pg-boss (místo Redis/BullMQ) přijde až s automatikami a vytěžováním.
 
 ## 3. Struktura repozitáře
 
@@ -97,10 +97,11 @@ Každý modul (oblast ze SPEC) je samostatný celek:
 | `services` | 1 | services (SIM/číslo, internet, TV, ostatní; operátor vč. konkurence) |
 | `pipeline` | 1 | pipeline_stages, lost_reasons, deals, deal_items, deal_stage_history |
 | `activities` | 1 | activities (hovor, e-mail, schůzka, poznámka, systémová) |
-| `calls` | 1 | call_attempts (stav „čeká na zápis“) |
-| `tasks` | 1 | tasks (eskalace jako `escalated_at`, krok 1d) |
-| `discipline` | 1 | activity_targets, app_settings; skóre se počítá při zobrazení (snímky pro týdenní souhrn v 1d) |
-| `notifications` | 1 | notifications, push_tokens, notification_prefs, digest_runs (ranní/večerní přehledy) |
+| `calls` | 1 | call_attempts (pending → logged / dismissed, připomínka po 15 min) |
+| `tasks` | 1 | tasks (`escalated_at`, `reminded_at`) |
+| `discipline` | 1 | activity_targets, app_settings, discipline_snapshots (denní snímek skóre v 16:55) |
+| `notifications` | 1 | notifications, push_subscriptions, notification_prefs, digest_runs (ranní/večerní přehledy) |
+| `scheduler` | 1 | job_runs (zámek a historie plánovaných úloh, 30 dní) |
 | `audit`, `gdpr` | 1 | audit_events |
 | `retention` | 2 | (úlohy nad services + tasks), upsell_rules |
 | `catalog` | 1/3 | price_lists (verze), products, tv_packages, tv_channels |
@@ -114,8 +115,9 @@ Každý modul (oblast ze SPEC) je samostatný celek:
 | `backoffice` | 6 | bo_tasks, bo_comments, porting_requests |
 
 Pravidla:
-- Modul **sahá jen na svoje tabulky**. Data jiného modulu čte přes jeho `service`, reaguje na jeho **události**
-  (interní event bus, např. `deal.stageChanged`, `call.logged`, `service.commitmentSet`).
+- Modul **sahá jen na svoje tabulky**. Data jiného modulu čte přes jeho `service` (pro zobrazení smí JOIN, A13)
+  a reaguje přes **háčky** (`activities.setCallLink`, `pipeline.blockCheck`, …). Interní event bus
+  (`deal.stageChanged`, `service.commitmentSet`) se zavede, až bude jednu událost poslouchat víc modulů.
 - Nový modul = nová složka v `api/src/modules`, `db/schema`, `app/modules` + migrace. Ostatní moduly se nemění.
 - Externí systémy jen přes **adaptéry** s rozhraním (`CrmAdapter`, `ESignAdapter`, `MailProvider`, `ExtractionEngine`).
 
@@ -171,16 +173,23 @@ Pravidla:
 - **GDPR:** export údajů osoby (JSON + PDF); výmaz = anonymizace kontaktu a jeho aktivit.
   Dokumenty, kde osoba figuruje, se označí k ručnímu posouzení. Logy aplikace bez osobních údajů (redakce v pino).
 - **Data v EU:** server i úložiště v Hetzner DE/FI, M365 tenant v EU, web push přenáší jen text notifikace
-  (bez osobních údajů, např. „Máš 3 úkoly po termínu“).
+  (bez osobních údajů, např. „Máš 3 úkoly po termínu“). Text je šifrovaný (aes128gcm), Apple/Google ho nepřečtou;
+  názvy firem a jména jsou až v aplikaci (zvonek) a v e-mailu. Testy kontrolují, že push žádná jména neobsahuje.
 
 ## 7. Volání (fáze 1)
 
-1. Klik na číslo → API založí `call_attempt` (kdo, komu, kdy, stav `pending_log`) → otevře se `tel:`.
-2. Server naplánuje připomínku za 15 min („Zapiš hovor s …“, web push + e-mail), pokud hovor do té doby
-   nebude zapsaný. Nezapsané pokusy se objeví i ve večerním přehledu a ve skóre disciplíny.
-3. Návrat do aplikace (`visibilitychange` / `pageshow`) → hned formulář: výsledek, poznámka, další krok, posun fáze.
-4. **Délka hovoru přibližně:** doba od kliknutí do návratu do aplikace, předvyplněná a označená „přibližně“,
-   lze opravit. (Přesnou délku přes CallKit umí jen nativní aplikace – odpadá, Q30.)
+1. Klik na číslo (`CallLink`) → otevře se `tel:` a na pozadí API založí `call_attempt` (kdo, firma, kontakt,
+   číslo, kdy; stav `pending`). Jen u firmy, kterou smí obchodník upravovat; jinak obyčejný odkaz.
+2. Plánovač každých 5 min (pracovní dny) najde pokusy starší 15 min bez zápisu → jednou připomínka
+   („Zapište hovor“, push + e-mail, odkaz `/?zapsat=<id>`). Nezapsané pokusy jsou v Můj den, ve večerním
+   přehledu a ve skóre (−25 bodů za každý v části „Zapsané hovory“).
+3. Návrat do aplikace (`visibilitychange` / `pageshow` / `focus`, po ≥ 3 s mimo) → hned formulář „Jak dopadl hovor?“
+   s kontaktem a přibližnou délkou. Na počítači (aplikace do pozadí neodejde) lišta „Probíhá hovor – Zapsat hovor“.
+   Uložení propojí aktivitu s pokusem (`activity_id`, stav `logged`); „Nevolal(a) jsem“ → `dismissed`.
+   Vyřešený hovor zhasne svou připomínku ve zvonku.
+4. **Délka hovoru přibližně:** doba od odchodu z aplikace do návratu, předvyplněná, lze opravit.
+   (Přesnou délku přes CallKit umí jen nativní aplikace – odpadá, Q30.)
+5. Prohlížeč si pamatuje jen ID a časy (sessionStorage okna), žádné jméno ani číslo.
 
 ## 8. E-mail přes Microsoft 365 (fáze 3)
 
@@ -194,6 +203,10 @@ Pravidla:
 - **Automatiky (modul `automations`):** sekvence follow-upů běží jako plánované úlohy v pg-boss. Každý krok
   před odesláním ověří: přišla odpověď? změnil se stav nabídky? je pracovní den a pracovní doba? je kontakt odhlášený?
 - **Systémové e-maily** (přehledy, upozornění) ze sdílené schránky `mtsales@<doména>` (bez licence).
+  Krok 1d: adaptér `GraphMailProvider` (registrace aplikace, aplikační oprávnění `Mail.Send`, client credentials).
+  Oprávnění se v Exchange **omezí jen na tuto schránku** (Application Access Policy / RBAC for Applications),
+  aby aplikace nemohla psát za nikoho jiného. Bez nastavení (`MAIL_PROVIDER=none`) se e-maily neposílají,
+  upozornění zůstanou ve zvonku a v telefonu.
 - Limity M365 (cca 10 000 příjemců/den a 30 zpráv/min na schránku) jsou pro 8 lidí s velkou rezervou.
 - **WhatsApp + SMS (Q23, Q24):** adaptér `MessagingProvider` (WhatsApp Business Platform → při nedoručení SMS),
   stav doručení přes webhook `/hooks/messaging`, souhlas a preferovaný kanál u kontaktu.
@@ -276,5 +289,7 @@ Na Mac Mini to jde pustit stejně.
 | A10 | 2026-11-23 | Web jako statická SPA za Caddy na stejné doméně jako `/api` (platí i po A11) | rozhodnuto (1a) |
 | A11 | 2026-12-05 | Jen web (Q30) → klient z Expo na React + Vite + PWA (service worker, web push), UI knihovna Mantine; Expo/iOS části (Keychain, Face ID, CallKit, Expo Push, EAS) odpadají | schváleno (Q32) |
 | A12 | 2026-12-05 | Propojení firem počítaná při zobrazení místo tabulky `company_links`; osoby z rejstříku bez data narození (jen HMAC otisk); ARES přes adaptér `CompanyRegistry` v `packages/integrations` | rozhodnuto (1b) |
-| A13 | 2026-12-06 | Modul smí **číst** cizí tabulky jen pro zobrazení (JOIN na název firmy, jméno uživatele); **zápisy a pravidla** jdou vždy přes service vlastníka nebo háčky (`customers.onTransfer`, `pipeline.blockCheck`, `activities.setDealLookup`). Události přes event bus až s notifikacemi (1d). | rozhodnuto (1c) |
-| A14 | 2026-12-06 | Skóre disciplíny a týdenní plnění se počítají při zobrazení (8 lidí, levné dotazy); denní snímky `discipline_scores` až pro týdenní souhrn a žebříček (1d / B5) | rozhodnuto (1c) |
+| A13 | 2026-12-06 | Modul smí **číst** cizí tabulky jen pro zobrazení (JOIN na název firmy, jméno uživatele); **zápisy a pravidla** jdou vždy přes service vlastníka nebo háčky (`customers.onTransfer`, `pipeline.blockCheck`, `activities.setDealLookup`, `activities.setCallLink`). Event bus zatím není potřeba (v 1d plánovač volá služby modulů přímo); zavede se, až bude jednu událost poslouchat víc modulů. | rozhodnuto (1c, upřesněno 1d) |
+| A14 | 2026-12-06 | Skóre disciplíny a týdenní plnění se počítají při zobrazení (8 lidí, levné dotazy); denní snímky `discipline_snapshots` (16:55) pro týdenní souhrn a žebříček (B5) a grafy (1e) | rozhodnuto (1c, snímky 1d) |
+| A15 | 2026-12-06 | **Vlastní plánovač v API místo pg-boss** pro úlohy podle času: každých 30 s spočítá termín úlohy v pražském čase (`jobSlot` v `domain`), termín „zamkne“ vložením řádku do `job_runs` (jedinečný klíč úloha + termín) → každá úloha proběhne jednou i po restartu nebo s více servery; po výpadku se denní úloha doběhne v rámci okna. Úlohy: eskalace 8:55, ranní přehled 9:00, snímek skóre 16:55, večerní přehled 17:00, připomínky každých 5 min (vše jen v pracovní dny), úklid 3:00. pg-boss se přidá až pro fronty s opakováním (automatiky, vytěžování). | rozhodnuto (1d) |
+| A16 | 2026-12-06 | Upozornění: vždy záznam ve zvonku; push a e-mail jen v pracovní dny (A7) a podle nastavení uživatele; text push bez osobních údajů; neplatné odběry (404/410 nebo 5 chyb) se mažou; `dedupe_key` brání dvojímu odeslání. Web push bez knihovny pro odesílání: šifrování a VAPID z `web-push` (`generateRequestDetails`) + `fetch`. | rozhodnuto (1d) |

@@ -178,6 +178,9 @@ export function NotificationsCard() {
           )}
           {pref('morningDigest')}
           {pref('eveningDigest')}
+          <Text size="xs" c="dimmed">
+            {cs.notifications.prefDigestHint}
+          </Text>
         </Stack>
 
         <div>

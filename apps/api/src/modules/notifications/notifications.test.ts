@@ -217,19 +217,22 @@ describe('ranní a večerní přehled', () => {
     expectNoPiiInPush();
   });
 
-  it('večerní: dnešní aktivity a nezapsané hovory; vypnutý přehled se neposílá', async () => {
+  it('večerní: dnešní aktivity a nezapsané hovory; vypnutý přehled jen ve zvonku, bez push a e-mailu', async () => {
     const { a, b, companyId } = await setup();
+    await b.notifications.subscribe(sub(2));
     await b.notifications.savePrefs({ push: true, email: true, morningDigest: true, eveningDigest: false });
     await a.activities.create({ type: 'call', companyId, outcome: 'reached', durationMin: 3 });
     await a.calls.start({ companyId, phone: '777 123 456' });
     h.clock.advance(8 * 3_600_000); // 17:00
-    expect(await h.services.digests.run('evening', h.clock.now())).toBe(2);
+    expect(await h.services.digests.run('evening', h.clock.now())).toBe(3);
     const [n] = await a.notifications.list();
     const d = await a.notifications.digest({ id: n!.url!.split('/').pop()! });
     expect(n!.body).toBe(`dnes 1 hovor, 0 schůzek, 1 nezapsaných, skóre ${d.payload.score}`);
     expect(d.payload.today.calls).toBe(1);
     expect(d.payload.unloggedCalls.map((c) => c.companyName)).toEqual(['Ukázka Telco s.r.o.']);
-    expect(await b.notifications.list()).toHaveLength(0);
+    expect((await b.notifications.list()).map((x) => x.kind)).toEqual(['digest']);
+    expect(h.push.sent.filter((x) => x.target.endpoint === sub(2).endpoint)).toHaveLength(0);
+    expect(h.mail.sent.filter((x) => x.to === 'boris@example.test')).toHaveLength(0);
   });
 });
 

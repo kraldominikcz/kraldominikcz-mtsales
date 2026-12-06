@@ -4,6 +4,27 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), verzová
 
 ## [Unreleased]
 
+### Přidáno – krok 1d: upozornění, přehledy, eskalace, volání
+- **Zvonek** v horní liště: nepřečtená upozornění, seznam, klik otevře, co se má dořešit.
+- **Upozornění do telefonu (web push)** a **e-mailem**: zapnutí v Účtu pro každé zařízení zvlášť, volba
+  telefon / e-mail / ranní a večerní přehled, seznam zařízení, zkušební upozornění. Text do telefonu bez jmen
+  a názvů firem. O víkendech a svátcích jen ve zvonku.
+- **Návod na instalaci na plochu** (iPhone Safari, Chrome); na iPhonu jen tak fungují upozornění.
+- **Ranní (9:00) a večerní (17:00) přehled** v pracovní dny pro všechny: skóre, týdenní plnění, úkoly, dnešní
+  aktivity, nezapsané hovory, obchody podle fáze a bez aktivity, dnešní výhry a prohry; manažerům tým
+  a eskalace; první pracovní den v týdnu souhrn minulého týdne. Otevře se v aplikaci i v e-mailu.
+- **Eskalace** úkolů 2 pracovní dny po termínu (nadřízenému, jinak ostatním manažerům) a **připomínka úkolu
+  s časem** 15 minut předem.
+- **Volání:** klik na číslo zaznamená hovor; po návratu „Jak dopadl hovor?“ s kontaktem a přibližnou délkou;
+  „Nevolal(a) jsem“; na počítači lišta „Probíhá hovor“. Nezapsaný hovor po 15 min připomínka, v Můj den
+  sekce **Nezapsané hovory**, ve večerním přehledu a ve skóre.
+- **Skóre disciplíny** má novou část „Zapsané hovory“ (váhy 35 / 25 / 10 / 30 %); každý pracovní den se
+  ukládá denní snímek skóre (pro souhrny a grafy).
+- **Plánovač** v API (eskalace, přehledy, připomínky, snímky, úklid) – každá úloha jednou za termín i po restartu.
+- Migrace `0006_notifications_calls` – jen nové tabulky a sloupce, bez zásahu do dat.
+- Nové proměnné prostředí: `APP_PUBLIC_URL`, `VAPID_*` (klíče: `pnpm --filter @mtsales/api vapid:generate`),
+  `MAIL_PROVIDER`, `GRAPH_*`, `MAIL_FROM`, `SCHEDULER_ENABLED` (viz `.env.example`).
+
 ### Přidáno – krok 1c: obchody, aktivity, úkoly, disciplína
 - **Obchody (pipeline):** kanban s přetahováním mezi fázemi a seznam (na telefonu seznam po fázích); manažer
   přepíná Moje / Všechny. Výchozí fáze Lead → Kontaktován → Schůzka → Nabídka odeslána → Vyjednávání →

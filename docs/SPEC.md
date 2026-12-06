@@ -178,6 +178,20 @@ Místo (nebo vedle) Merku postavit vlastní databázi firem z otevřených dat s
   hovor), objeví se v ranním přehledu nejbližšího pracovního dne. Termíny na víkend se počítají jako po termínu
   až od dalšího pracovního dne.
 
+**Jak je to postavené (krok 1d):**
+- **Kanály:** každé upozornění je vždy ve **zvonku** v aplikaci; navíc **do telefonu** (web push) a **e-mailem**.
+  O víkendech a svátcích jen ve zvonku.
+- **Do telefonu** jde jen obecný text bez jmen a názvů firem (např. „Máte nezapsaný hovor“); podrobnosti jsou
+  až v aplikaci. Na iPhonu fungují upozornění jen u aplikace **přidané na plochu** (Safari → Sdílet →
+  Přidat na plochu, iOS 16.4+); návod je v Účtu.
+- **E-mailem** až po zřízení sdílené schránky Microsoft 365 (viz 11). Do té doby se e-maily neposílají,
+  zbytek funguje.
+- **Účet → Upozornění:** každý si zapne upozornění na svém telefonu/počítači (může jich být víc), vypne
+  telefon nebo e-mail a vidí seznam svých zařízení; tlačítko „Poslat zkušební upozornění“.
+- **Připomínka úkolu s časem:** 15 minut předem (telefon + zvonek). Úkoly bez času připomíná ranní přehled.
+- **Eskalace:** každý pracovní den v 8:55 (před ranním přehledem). Úkol 2 pracovní dny po termínu → nadřízenému,
+  jinak ostatním manažerům (6.4.1 bod 11); každý úkol jen jednou. Manažer ji vidí i v ranním přehledu.
+
 ### 6.4.2 Ranní a večerní přehled (Q17)
 Každý pracovní den dvakrát – **ráno v 9:00** a **večer v 17:00** (Q19) –
 přijde každému obchodníkovi (i manažerům) push + e-mail:
@@ -188,6 +202,14 @@ přijde každému obchodníkovi (i manažerům) push + e-mail:
 - **Úkoly:** ráno plán dne a co propadlo; večer co zůstalo nesplněné a nezapsané hovory/schůzky.
 - Skóre disciplíny (6.4.1).
 - Manažeři navíc dostanou **týmovou verzi** (stejné údaje za každého člena týmu).
+
+**Jak je to postavené (krok 1d):** přehled přijde jako upozornění (zvonek + telefon + e-mail) s krátkým shrnutím
+(„3 úkoly na dnes, 1 po termínu, skóre 82“); celý se otevře v aplikaci na stránce přehledu nebo v e-mailu.
+Obsahuje: skóre, týdenní plnění, ráno úkoly na dnes a po termínu, večer dnešní aktivity, nesplněné úkoly,
+počet úkolů na zítřek a nezapsané hovory; obchody podle fáze (počet a měsíční hodnota), obchody bez aktivity
+déle než 14 dní, večer co se dnes posunulo / vyhrálo / prohrálo; manažerům tým a eskalace. **První pracovní den
+v týdnu** obsahuje ranní přehled i souhrn minulého týdne za celý tým (6.4.1 bod 12). Přehled dostane každý;
+v Účtu si lze vypnout jen jeho posílání do telefonu a e-mailem – ve zvonku zůstane.
 
 ### 6.4.3 Získané doporučení (nový typ aktivity)
 - Aktivita „Doporučení“ se zapisuje u firmy/kontaktu, který doporučil. Jedním klikem z ní vznikne
@@ -223,20 +245,24 @@ a protože jsou výsledky vidět, ne kvůli ručnímu kontrolování.
 Vše je nastavitelné manažerem (prahy, časy, cíle, zapnutí/vypnutí pravidel 6–12).
 O víkendech a svátcích se neposílá nic (viz 6.4).
 
-**Jak je to postavené (krok 1c):**
+**Jak je to postavené (kroky 1c a 1d):**
 - Bod 1: aktivita se počítá, jen když byla zapsána **po** posledním posunu. Posun zpět je vždy povolen.
 - Bod 3: nový obchod nejde založit bez dalšího kroku; poslední otevřený krok obchodu nejde splnit ani zrušit,
   dokud obchodník nenaplánuje další (aplikace se rovnou zeptá „Co bude dál?“). Uzavřením obchodu se otevřené
   kroky zruší.
-- Bod 4 (formulář po hovoru, „visící“ hovory) přijde s voláním v kroku 1d.
+- Bod 4 (krok 1d): po návratu z hovoru se otevře „Jak dopadl hovor?“ (viz 6.6). Nezapsaný hovor = kliknutí na
+  číslo bez zápisu starší 15 minut: připomínka do telefonu a e-mailem, sekce „Nezapsané hovory“ v Můj den,
+  večerní přehled a skóre.
 - Bod 6: blokuje se při **víc než N** úkolech po termínu (výchozí N = 5). Obchod bez dalšího kroku díky bodu 3
   vzniknout nemůže.
 - Bod 7 – **výpočet skóre** (0–100, zaokrouhleno):
-  - 40 % **další kroky včas** = podíl otevřených obchodů, jejichž další krok není po termínu (bez obchodů 100 %);
-  - 30 % **úkoly po termínu** = 100 − 20 bodů za každý úkol po termínu (min. 0);
+  - 35 % **další kroky včas** = podíl otevřených obchodů, jejichž další krok není po termínu (bez obchodů 100 %);
+  - 25 % **úkoly po termínu** = 100 − 20 bodů za každý úkol po termínu (min. 0);
+  - 10 % **zapsané hovory** = 100 − 25 bodů za každý nezapsaný hovor (min. 0) – od kroku 1d;
   - 30 % **plnění týdenních cílů** = průměr za hovory, schůzky a nabídky; počítá se **průběžně** – v pondělí
     se čeká 1/5 cíle, v úterý 2/5, v pátek celý (pracovní dny ČR, svátky se nepočítají).
-  - Část „nezapsané hovory“ přibude v kroku 1d spolu s voláním.
+  - (Do kroku 1c bylo 40/30/30 bez hovorů; váhy se posunuly, aby se vešla část za hovory.)
+  - Každý pracovní den v 16:55 se skóre všech uloží (snímek) – pro týdenní souhrn, žebříček a grafy (1e).
 - Bod 8: cíle nastavuje manažer v Nastavení (výchozí pro všechny + zvlášť pro každého obchodníka).
 - Skóre a týdenní plnění všech vidí každý v záložce **Tým**.
 
@@ -254,6 +280,15 @@ O víkendech a svátcích se neposílá nic (viz 6.4).
   ve formuláři je předvyplněná, označená „přibližně“ a dá se opravit.
 - **Omezení:** iOS nedovoluje nahrávat hovory ani číst výpis hovorů – neimplementovat.
 - Na webu: `tel:` odkaz + ruční zápis.
+
+**Jak je to postavené (krok 1d):**
+- Čísla u firmy a u kontaktů jsou klikací. Klik otevře hovor v telefonu a aplikace si zapíše pokus o hovor
+  (jen u firmy, kterou obchodník smí upravovat; ostatním se jen vytočí číslo).
+- Po návratu do aplikace se hned otevře **„Jak dopadl hovor?“** s firmou, kontaktem a přibližnou délkou;
+  stačí doplnit výsledek, poznámku a případně další krok. Tlačítka „Zapíšu později“ a „Nevolal(a) jsem“
+  (omylem kliknuté číslo – pokus se zahodí).
+- Na počítači, kde aplikace při hovoru do pozadí neodejde, se ukáže lišta „Probíhá hovor – Zapsat hovor“.
+- Nezapsaný hovor po 15 minutách → připomínka (telefon + e-mail), odkaz z ní rovnou otevře zápis.
 
 ### 6.7 E-mail
 - Nabídky se odesílají z aplikace z firemní adresy. Doména: **návrh v Q2, čeká na ověření dostupnosti**.
@@ -511,7 +546,7 @@ manageTOGETHER s.r.o. Formuláře šablony zatím nikam neodesílají – napoj�
 
 | # | Fáze | Obsah | Stav |
 |---|---|---|---|
-| 1 | Základ | přihlášení, role, zákazníci, ARES, evidence služeb, pipeline, úkoly, notifikace, volání, přehledy a grafy (1e) | probíhá – 1a, 1b a 1c hotovo, probíhá 1d, pak 1e |
+| 1 | Základ | přihlášení, role, zákazníci, ARES, evidence služeb, pipeline, úkoly, notifikace, volání, přehledy a grafy (1e) | probíhá – 1a až 1d hotovo, další 1e |
 | 2 | Retence | konce závazků + upsell tipy | čeká |
 | 3 | E-mail a nabídky | PDF, e-podpis | čeká |
 | 4 | Dokumenty | vytěžování, srovnávací kalkulačka | čeká |
@@ -586,7 +621,8 @@ Všechny podklady (ceníky, vzory, provize, TV programy, loga, manuály, reporty
 |---|---|---|
 | Ověřit doménu a přístup k DNS (Q36) | před testovací verzí na internetu | `app.` a `test.` subdomény |
 | Založit účet Hetzner Cloud (Q35) | před testovací verzí na internetu | firemní účet, platba kartou |
-| Microsoft 365: registrace aplikace v Entra ID (s pomocí Claude) | fáze 3 (e-mail) | potřeba admin účet M365 |
+| Microsoft 365: **sdílená schránka** pro systémové e-maily (např. `mtsales@…`) + registrace aplikace s právem `Mail.Send` omezeným jen na tuto schránku (s pomocí Claude) | teď – bez ní nechodí přehledy a upozornění e-mailem (krok 1d) | potřeba admin účet M365; tajný klíč aplikace jen do proměnných prostředí na serveru, ne do chatu |
+| Microsoft 365: registrace aplikace v Entra ID pro schránky obchodníků (s pomocí Claude) | fáze 3 (e-mail) | potřeba admin účet M365 |
 | Dokoupit M365 licence lidem bez schránky (Q20) | před fází 3 | Business Basic nebo Exchange Online Plan 1 |
 | Ověření firmy v Meta Business + číslo pro WhatsApp Business | před fází 3 | ověření může trvat několik dní |
 | Účet Hetzner Cloud (firemní) | fáze 7, ideálně dřív kvůli testovacímu prostředí | |
@@ -597,6 +633,7 @@ Všechny podklady (ceníky, vzory, provize, TV programy, loga, manuály, reporty
 | Datum | Verze | Změna |
 |---|---|---|
 | 2026-11-23 | 0.1 | Výchozí zadání |
+| 2026-12-06 | 1.10 | Krok 1d hotov; upřesněno, jak fungují upozornění, přehledy, eskalace a volání (6.4, 6.4.2, 6.6); skóre nově s částí za nezapsané hovory (35/25/10/30); úkol pro zadavatele: sdílená schránka M365 |
 | 2026-12-06 | 1.9 | Schváleno 6.12.1 přehledy a grafy (Q48–Q51) včetně finančního cíle; zařazeno jako krok 1e |
 | 2026-12-06 | 1.8 | Návrh 6.12.1: přehledy a grafy za den / týden / měsíc / čtvrtletí / rok (Q48–Q51) |
 | 2026-12-06 | 1.7 | Krok 1c hotov; upřesněno, jak se počítá skóre disciplíny a jak jsou postavená pravidla 6.4.1 (bez změny zadání) |

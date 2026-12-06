@@ -118,14 +118,15 @@ export class DigestService {
     };
   }
 
-  /** Plánovač: rozešle přehled všem aktivním obchodníkům a manažerům (jednou za den a druh). */
+  /** Plánovač: rozešle přehled všem aktivním obchodníkům a manažerům (jednou za den a druh). Vrací počet vytvořených. */
   async run(kind: Kind, now: Date): Promise<number> {
     const day = toPragueDate(now);
     const recipients = (await this.users.list()).filter((u) => u.isActive && (u.roles.includes('sales') || u.roles.includes('manager')));
     let sent = 0;
     for (const u of recipients) {
+      // Přehled dostane každý (SPEC 6.4.2) – ve zvonku vždy; vypnout jde jen poslání do telefonu a e-mailem.
       const prefs = await this.notifications.prefs(u.id);
-      if (kind === 'morning' ? !prefs.morningDigest : !prefs.eveningDigest) continue;
+      const deliver = kind === 'morning' ? prefs.morningDigest : prefs.eveningDigest;
       const payload = await this.build({ id: u.id, name: u.name, isManager: u.roles.includes('manager') }, kind, now);
       const [run] = await this.db
         .insert(digestRuns)
@@ -141,8 +142,8 @@ export class DigestService {
         title,
         body: headline,
         url,
-        push: { title, body: headline },
-        email: {
+        push: deliver ? { title, body: headline } : null,
+        email: deliver && {
           subject: `${title} ${this.dayLabel(day)} – ${headline}`,
           html: this.renderHtml(payload, new URL(url, this.deps.config.APP_PUBLIC_URL).toString()),
           text: `${title}: ${headline}\n\n${new URL(url, this.deps.config.APP_PUBLIC_URL).toString()}`,
