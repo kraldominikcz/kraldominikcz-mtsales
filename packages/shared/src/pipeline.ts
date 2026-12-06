@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { CallAttemptDto } from './notifications';
 
 const isoDate = z.iso.date();
 const optionalText = (max = 500) =>
@@ -171,6 +172,8 @@ export const createActivityInput = z.object({
   outcome: z.enum(CALL_OUTCOMES).nullable().optional(),
   note: optionalText(5000),
   referredCompanyId: z.uuid().nullable().optional(),
+  /** Zápis hovoru z kliknutí na číslo (SPEC 6.6) – pokus o hovor se tím označí jako zapsaný. */
+  callAttemptId: z.uuid().optional(),
   /** Volitelně rovnou naplánovat další krok. */
   nextStep: nextStepInput.optional(),
 });
@@ -259,7 +262,8 @@ export interface WeeklyProgressDto {
 
 export interface DisciplineDto {
   score: number;
-  parts: { nextSteps: number; overdue: number; activity: number };
+  parts: { nextSteps: number; overdue: number; calls: number; activity: number };
+  unloggedCalls: number;
   weekly: WeeklyProgressDto;
   overdueTasks: number;
   openDeals: number;
@@ -269,6 +273,8 @@ export interface DisciplineDto {
 
 export interface MyDayDto {
   discipline: DisciplineDto;
+  /** Nezapsané hovory (SPEC 6.6) – zapsat nebo zahodit. */
+  unloggedCalls: CallAttemptDto[];
   overdue: TaskDto[];
   today: TaskDto[];
   upcoming: TaskDto[];

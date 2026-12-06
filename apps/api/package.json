@@ -12,7 +12,8 @@
     "build": "tsup",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "seed": "tsx --env-file-if-exists=../../.env src/scripts/seed.ts"
+    "seed": "tsx --env-file-if-exists=../../.env src/scripts/seed.ts",
+    "vapid:generate": "tsx src/scripts/vapid.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",

@@ -56,3 +56,10 @@ export function emailDomain(email: string): string | null {
   const domain = email.slice(at + 1).trim().toLowerCase();
   return domain.includes('.') ? domain : null;
 }
+
+/** Česká množná čísla: plural(1, 'úkol', 'úkoly', 'úkolů') → „úkol“, 3 → „úkoly“, 5 → „úkolů“. */
+export function plural(n: number, one: string, few: string, many: string): string {
+  if (n === 1) return one;
+  if (n >= 2 && n <= 4) return few;
+  return many;
+}

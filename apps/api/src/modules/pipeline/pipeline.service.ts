@@ -351,4 +351,57 @@ export class PipelineService {
   canCreateFor(user: AuthUser, company: { ownerId: string }) {
     return canEditCompany(user, company);
   }
+
+  /** Rozpracovanost obchodů pro ranní a večerní přehled (SPEC 6.4.2). */
+  async digestPipeline(userId: string, day: string, staleDays = 14) {
+    const [open, stages] = await Promise.all([
+      this.cards(and(eq(deals.ownerId, userId), sql`${deals.closedAt} is null`)),
+      this.stages(),
+    ]);
+    const byStage = stages
+      .filter((s) => s.kind === 'open')
+      .map((s) => {
+        const list = open.filter((d) => d.stageId === s.id);
+        return { name: s.name, count: list.length, value: list.reduce((a, d) => a + d.monthlyValue, 0) };
+      })
+      .filter((s) => s.count > 0);
+    const last = await this.activities.lastActivityByCompany([...new Set(open.map((d) => d.companyId))]);
+    const created = new Map(
+      (open.length ? await this.db.select({ id: deals.id, createdAt: deals.createdAt }).from(deals).where(inArray(deals.id, open.map((d) => d.id))) : []).map(
+        (r) => [r.id, r.createdAt],
+      ),
+    );
+    const now = this.deps.now().getTime();
+    const stale = open
+      .map((d) => {
+        const since = last.get(d.companyId) ?? created.get(d.id) ?? new Date(now);
+        return { title: d.title, companyName: d.companyName, days: Math.floor((now - since.getTime()) / 86_400_000), url: `/obchody/${d.id}` };
+      })
+      .filter((d) => d.days > staleDays)
+      .sort((a, b) => b.days - a.days)
+      .slice(0, 10);
+
+    const onDay = (col: unknown) => sql`(${col} at time zone 'Europe/Prague')::date = ${day}::date`;
+    const [moved] = await this.db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(dealStageHistory)
+      .innerJoin(deals, eq(deals.id, dealStageHistory.dealId))
+      .where(and(eq(deals.ownerId, userId), sql`${dealStageHistory.fromStageId} is not null`, onDay(dealStageHistory.changedAt)));
+    const closed = await this.cards(and(eq(deals.ownerId, userId), sql`${deals.closedAt} is not null`, onDay(deals.closedAt)));
+    const reasons = closed.some((d) => d.stageKind === 'lost')
+      ? await this.db
+          .select({ id: deals.id, reason: lostReasons.name })
+          .from(deals)
+          .leftJoin(lostReasons, eq(lostReasons.id, deals.lostReasonId))
+          .where(inArray(deals.id, closed.map((d) => d.id)))
+      : [];
+    return {
+      stages: byStage,
+      stale,
+      staleDays,
+      moved: moved?.n ?? 0,
+      won: closed.filter((d) => d.stageKind === 'won').map((d) => ({ title: d.title, value: d.monthlyValue })),
+      lost: closed.filter((d) => d.stageKind === 'lost').map((d) => ({ title: d.title, reason: reasons.find((r) => r.id === d.id)?.reason ?? null })),
+    };
+  }
 }

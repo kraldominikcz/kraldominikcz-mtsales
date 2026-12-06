@@ -1,5 +1,5 @@
 import type { Db } from '@mtsales/db';
-import type { CompanyRegistry } from '@mtsales/integrations';
+import type { CompanyRegistry, MailProvider, PushSender } from '@mtsales/integrations';
 import type { Config } from './config';
 import type { TokenService } from './lib/tokens';
 
@@ -11,4 +11,8 @@ export interface AppDeps {
   now: () => Date;
   /** Rejstřík firem (ARES); v testech náhrada. */
   registry: CompanyRegistry;
+  /** Systémové e-maily (přehledy, upozornění). */
+  mail: MailProvider;
+  /** Web push. */
+  push: PushSender;
 }

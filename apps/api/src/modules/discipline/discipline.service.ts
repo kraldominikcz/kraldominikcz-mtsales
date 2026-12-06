@@ -1,11 +1,12 @@
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq } from 'drizzle-orm';
-import { activityTargets, appSettings, userRoles, users } from '@mtsales/db';
-import { disciplineScore, isBlockedFromNewDeals } from '@mtsales/domain';
+import { activityTargets, appSettings, disciplineSnapshots, userRoles, users } from '@mtsales/db';
+import { disciplineScore, isBlockedFromNewDeals, toPragueDate } from '@mtsales/domain';
 import { cs, type DisciplineDto, type DisciplineSettingsDto, type MyDayDto, type TeamMemberDto } from '@mtsales/shared';
 import type { AppDeps } from '../../deps';
 import type { AuthUser } from '../../trpc/context';
 import type { ActivitiesService } from '../activities/activities.service';
+import type { CallsService } from '../calls/calls.service';
 import type { AuditService } from '../audit/audit.service';
 import type { PipelineService } from '../pipeline/pipeline.service';
 import type { TasksService } from '../tasks/tasks.service';
@@ -21,6 +22,7 @@ export class DisciplineService {
     private readonly tasks: TasksService,
     private readonly pipeline: PipelineService,
     private readonly activities: ActivitiesService,
+    private readonly calls: CallsService,
   ) {}
 
   private get db() {
@@ -46,12 +48,13 @@ export class DisciplineService {
   blockCheck = async (userId: string) => ({ overdue: await this.tasks.countOverdue(userId), threshold: await this.threshold() });
 
   async overview(userId: string): Promise<DisciplineDto> {
-    const [overdue, threshold, stats, counts, targets] = await Promise.all([
+    const [overdue, threshold, stats, counts, targets, unloggedCalls] = await Promise.all([
       this.tasks.countOverdue(userId),
       this.threshold(),
       this.pipeline.nextStepStats(userId),
       this.activities.weekCounts(userId),
       this.targetsFor(userId),
+      this.calls.countUnlogged(userId),
     ]);
     const weekly = {
       calls: { done: counts.calls, target: targets.calls },
@@ -59,7 +62,7 @@ export class DisciplineService {
       offers: { done: counts.offers, target: targets.offers },
     };
     const s = disciplineScore(
-      { openDeals: stats.openDeals, dealsWithTimelyNextStep: stats.timely, overdueTasks: overdue, weekly },
+      { openDeals: stats.openDeals, dealsWithTimelyNextStep: stats.timely, overdueTasks: overdue, unloggedCalls, weekly },
       this.deps.now(),
     );
     return {
@@ -67,6 +70,7 @@ export class DisciplineService {
       parts: s.parts,
       weekly,
       overdueTasks: overdue,
+      unloggedCalls,
       openDeals: stats.openDeals,
       blocked: isBlockedFromNewDeals(overdue, threshold),
       threshold,
@@ -74,8 +78,44 @@ export class DisciplineService {
   }
 
   async myDay(user: AuthUser): Promise<MyDayDto> {
-    const [discipline, lists] = await Promise.all([this.overview(user.id), this.tasks.myTasks(user.id)]);
-    return { discipline, ...lists };
+    const [discipline, lists, unloggedCalls] = await Promise.all([
+      this.overview(user.id),
+      this.tasks.myTasks(user.id),
+      this.calls.unlogged(user.id),
+    ]);
+    return { discipline, unloggedCalls, ...lists };
+  }
+
+  /** Aktivní obchodníci (včetně manažerů s rolí obchodník). */
+  async salesPeople(): Promise<{ id: string; name: string }[]> {
+    return this.db
+      .selectDistinct({ id: users.id, name: users.name })
+      .from(users)
+      .innerJoin(userRoles, eq(userRoles.userId, users.id))
+      .where(and(eq(users.isActive, true), eq(userRoles.role, 'sales')))
+      .orderBy(asc(users.name));
+  }
+
+  /** Denní snímek skóre (plánovač v 17:00) – historie pro grafy (SPEC 6.12.1). */
+  async snapshotAll(now: Date): Promise<number> {
+    const day = toPragueDate(now);
+    const people = await this.salesPeople();
+    for (const p of people) {
+      const o = await this.overview(p.id);
+      const values = {
+        score: o.score,
+        parts: o.parts,
+        weekly: o.weekly,
+        overdueTasks: o.overdueTasks,
+        openDeals: o.openDeals,
+        unloggedCalls: o.unloggedCalls,
+      };
+      await this.db
+        .insert(disciplineSnapshots)
+        .values({ userId: p.id, day, ...values })
+        .onConflictDoUpdate({ target: [disciplineSnapshots.userId, disciplineSnapshots.day], set: values });
+    }
+    return people.length;
   }
 
   /** Skóre vidí celý tým, manažery nevyjímaje (SPEC 6.4.1 bod 7). */

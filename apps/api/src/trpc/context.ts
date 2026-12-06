@@ -11,6 +11,10 @@ import type { DisciplineService } from '../modules/discipline/discipline.service
 import type { PipelineService } from '../modules/pipeline/pipeline.service';
 import type { TasksService } from '../modules/tasks/tasks.service';
 import type { UsersService } from '../modules/users/users.service';
+import type { CallsService } from '../modules/calls/calls.service';
+import type { DigestService } from '../modules/notifications/digest.service';
+import type { TaskAlertsService } from '../modules/notifications/jobs.service';
+import type { NotificationsService } from '../modules/notifications/notifications.service';
 
 export type ClientKind = 'web' | 'native';
 
@@ -34,6 +38,10 @@ export interface Services {
   activities: ActivitiesService;
   pipeline: PipelineService;
   discipline: DisciplineService;
+  notifications: NotificationsService;
+  calls: CallsService;
+  digests: DigestService;
+  taskAlerts: TaskAlertsService;
 }
 
 /** Abstrakce nad cookie s obnovovacím tokenem (web). V testech se nahrazuje. */

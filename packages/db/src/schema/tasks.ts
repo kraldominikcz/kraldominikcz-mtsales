@@ -28,6 +28,8 @@ export const tasks = pgTable(
     status: taskStatusEnum('status').notNull().default('open'),
     completedAt: timestamp('completed_at', { withTimezone: true }),
     escalatedAt: timestamp('escalated_at', { withTimezone: true }),
+    /** Připomínka před termínem s časem už odešla. */
+    remindedAt: timestamp('reminded_at', { withTimezone: true }),
     createdById: uuid('created_by_id').references(() => users.id, { onDelete: 'set null' }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },

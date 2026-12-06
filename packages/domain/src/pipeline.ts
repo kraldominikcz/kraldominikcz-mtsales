@@ -101,35 +101,41 @@ export interface DisciplineInput {
   /** Otevřené obchody, jejichž další krok není po termínu. */
   dealsWithTimelyNextStep: number;
   overdueTasks: number;
+  /** Nezapsané hovory (pokusy starší 15 minut bez zápisu), krok 1d. */
+  unloggedCalls?: number;
   weekly: { calls: WeeklyMetric; meetings: WeeklyMetric; offers: WeeklyMetric };
 }
 
 export interface DisciplineScore {
   score: number;
-  parts: { nextSteps: number; overdue: number; activity: number };
+  parts: { nextSteps: number; overdue: number; calls: number; activity: number };
 }
 
 /** Váhy skóre disciplíny (SPEC 6.4.1 bod 7). */
-export const DISCIPLINE_WEIGHTS = { nextSteps: 0.4, overdue: 0.3, activity: 0.3 } as const;
+export const DISCIPLINE_WEIGHTS = { nextSteps: 0.35, overdue: 0.25, calls: 0.1, activity: 0.3 } as const;
 /** Každý úkol po termínu ubere 20 bodů z části „úkoly po termínu“. */
 export const OVERDUE_PENALTY = 20;
+/** Každý nezapsaný hovor ubere 25 bodů z části „zapsané hovory“. */
+export const UNLOGGED_CALL_PENALTY = 25;
 
 /**
  * Skóre disciplíny 0–100:
- * - 40 % další kroky včas (podíl otevřených obchodů s dalším krokem, který není po termínu),
- * - 30 % úkoly po termínu (100 − 20 za každý, min. 0),
+ * - 35 % další kroky včas (podíl otevřených obchodů s dalším krokem, který není po termínu),
+ * - 25 % úkoly po termínu (100 − 20 za každý, min. 0),
+ * - 10 % zapsané hovory (100 − 25 za každý nezapsaný, min. 0),
  * - 30 % průběžné plnění týdenních cílů (hovory, schůzky, nabídky – průměr).
  */
 export function disciplineScore(input: DisciplineInput, now: Date = new Date()): DisciplineScore {
   const nextSteps = input.openDeals === 0 ? 100 : (100 * input.dealsWithTimelyNextStep) / input.openDeals;
   const overdue = Math.max(0, 100 - OVERDUE_PENALTY * input.overdueTasks);
+  const calls = Math.max(0, 100 - UNLOGGED_CALL_PENALTY * (input.unloggedCalls ?? 0));
   const ratios = [input.weekly.calls, input.weekly.meetings, input.weekly.offers].map((m) => weeklyPaceRatio(m, now));
   const activity = (100 * ratios.reduce((a, b) => a + b, 0)) / ratios.length;
-  const score =
-    DISCIPLINE_WEIGHTS.nextSteps * nextSteps + DISCIPLINE_WEIGHTS.overdue * overdue + DISCIPLINE_WEIGHTS.activity * activity;
+  const w = DISCIPLINE_WEIGHTS;
+  const score = w.nextSteps * nextSteps + w.overdue * overdue + w.calls * calls + w.activity * activity;
   return {
     score: Math.round(score),
-    parts: { nextSteps: Math.round(nextSteps), overdue: Math.round(overdue), activity: Math.round(activity) },
+    parts: { nextSteps: Math.round(nextSteps), overdue: Math.round(overdue), calls: Math.round(calls), activity: Math.round(activity) },
   };
 }
 

@@ -6,6 +6,8 @@ import { disciplineRouter } from './modules/discipline/discipline.router';
 import { pipelineRouter } from './modules/pipeline/pipeline.router';
 import { tasksRouter } from './modules/tasks/tasks.router';
 import { usersRouter } from './modules/users/users.router';
+import { callsRouter } from './modules/calls/calls.router';
+import { notificationsRouter } from './modules/notifications/notifications.router';
 import { router } from './trpc/init';
 
 export const appRouter = router({
@@ -18,6 +20,8 @@ export const appRouter = router({
   activities: activitiesRouter,
   tasks: tasksRouter,
   discipline: disciplineRouter,
+  notifications: notificationsRouter,
+  calls: callsRouter,
 });
 
 export type AppRouter = typeof appRouter;

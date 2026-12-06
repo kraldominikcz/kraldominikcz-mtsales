@@ -75,8 +75,13 @@ describe('skóre disciplíny', () => {
   });
   it('úkoly po termínu a zpožděné kroky snižují skóre', () => {
     const r = disciplineScore({ openDeals: 4, dealsWithTimelyNextStep: 2, overdueTasks: 3, weekly: onPace }, wed);
-    expect(r.parts).toEqual({ nextSteps: 50, overdue: 40, activity: 100 });
-    expect(r.score).toBe(62); // 0.4*50 + 0.3*40 + 0.3*100
+    expect(r.parts).toEqual({ nextSteps: 50, overdue: 40, calls: 100, activity: 100 });
+    expect(r.score).toBe(68); // 0.35*50 + 0.25*40 + 0.1*100 + 0.3*100 = 67,5
+  });
+  it('nezapsané hovory snižují skóre', () => {
+    const r = disciplineScore({ openDeals: 4, dealsWithTimelyNextStep: 4, overdueTasks: 0, unloggedCalls: 2, weekly: onPace }, wed);
+    expect(r.parts.calls).toBe(50);
+    expect(r.score).toBe(95);
   });
   it('nulová aktivita v týdnu', () => {
     const zero = { calls: { done: 0, target: 50 }, meetings: { done: 0, target: 8 }, offers: { done: 0, target: 5 } };

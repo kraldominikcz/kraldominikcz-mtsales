@@ -170,7 +170,7 @@ describe('disciplína', () => {
     await a.tasks.create({ title: 'Po termínu', dueDate: '2026-11-20', companyId });
     const worse = (await a.discipline.myDay()).discipline;
     expect(worse.overdueTasks).toBe(1);
-    expect(worse.score).toBe(94); // 40 + 0.3×80 + 30
+    expect(worse.score).toBe(95); // 35 + 0.25×80 + 10 + 30
 
     const team = await b.discipline.team();
     expect(team.map((t) => t.name)).toContain('Anna Obchodní');

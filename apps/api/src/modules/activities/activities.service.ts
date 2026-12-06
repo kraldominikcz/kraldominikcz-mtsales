@@ -1,5 +1,5 @@
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq, gt, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray, sql } from 'drizzle-orm';
 import { activities, companies, contacts, deals, users } from '@mtsales/db';
 import { canEditCompany, weekBounds } from '@mtsales/domain';
 import { cs, type ActivityDto, type ActivityType, type CompanyHistoryDto, type NextStepInput } from '@mtsales/shared';
@@ -12,9 +12,26 @@ import type { TasksService } from '../tasks/tasks.service';
 /** Najde obchod (id, firma, vlastník) – dodává modul pipeline. */
 export type DealLookup = (dealId: string) => Promise<{ id: string; companyId: string; ownerId: string } | null>;
 
+/** Propojení zápisu hovoru s pokusem o hovor – dodává modul calls. */
+export interface CallLink {
+  assertLinkable(userId: string, attemptId: string, companyId: string): Promise<void>;
+  link(attemptId: string, activityId: string): Promise<void>;
+}
+
+export interface ActivityCounts {
+  calls: number;
+  reached: number;
+  meetings: number;
+  emails: number;
+  offers: number;
+  referrals: number;
+  notes: number;
+}
+
 /** Aktivity = historie kontaktu se zákazníkem (SPEC 6.1, 6.4). */
 export class ActivitiesService {
   private dealLookup: DealLookup = async () => null;
+  private callLink: CallLink | null = null;
 
   constructor(
     private readonly deps: AppDeps,
@@ -25,6 +42,10 @@ export class ActivitiesService {
 
   setDealLookup(fn: DealLookup) {
     this.dealLookup = fn;
+  }
+
+  setCallLink(link: CallLink) {
+    this.callLink = link;
   }
 
   private get db() {
@@ -43,6 +64,7 @@ export class ActivitiesService {
       outcome?: string | null;
       note?: string | null;
       referredCompanyId?: string | null;
+      callAttemptId?: string;
       nextStep?: NextStepInput;
     },
   ): Promise<{ id: string }> {
@@ -55,6 +77,10 @@ export class ActivitiesService {
     if (input.contactId) {
       const contact = await this.db.query.contacts.findFirst({ where: eq(contacts.id, input.contactId) });
       if (!contact || contact.companyId !== company.id) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Kontakt nepatří k této firmě.' });
+    }
+    if (input.callAttemptId) {
+      if (input.type !== 'call' || !this.callLink) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Ke kliknutí na číslo jde zapsat jen hovor.' });
+      await this.callLink.assertLinkable(user.id, input.callAttemptId, company.id);
     }
     const occurredAt = input.occurredAt ? new Date(input.occurredAt) : this.deps.now();
     if (occurredAt.getTime() > this.deps.now().getTime() + 5 * 60_000) {
@@ -83,6 +109,7 @@ export class ActivitiesService {
       entityId: row!.id,
       metadata: { type: input.type, companyId: company.id },
     });
+    if (input.callAttemptId) await this.callLink!.link(input.callAttemptId, row!.id);
     if (input.nextStep) {
       if (deal) await this.tasks.createNextStep(user, deal, input.nextStep);
       else
@@ -166,5 +193,42 @@ export class ActivitiesService {
       .groupBy(activities.type);
     const get = (t: ActivityType) => rows.find((r) => r.type === t)?.n ?? 0;
     return { calls: get('call'), meetings: get('meeting'), offers: get('offer') };
+  }
+
+  /** Počty aktivit uživatele podle typu za pražské dny `from`–`to` (včetně) – přehledy a souhrny. */
+  async countsBetween(userId: string, from: string, to: string): Promise<ActivityCounts> {
+    const rows = await this.db
+      .select({ type: activities.type, outcome: activities.outcome, n: sql<number>`count(*)::int` })
+      .from(activities)
+      .where(
+        and(
+          eq(activities.userId, userId),
+          sql`(${activities.occurredAt} at time zone 'Europe/Prague')::date between ${from}::date and ${to}::date`,
+        ),
+      )
+      .groupBy(activities.type, activities.outcome);
+    const sum = (t: ActivityType) => rows.filter((r) => r.type === t).reduce((a, r) => a + r.n, 0);
+    return {
+      calls: sum('call'),
+      reached: rows.filter((r) => r.type === 'call' && r.outcome === 'reached').reduce((a, r) => a + r.n, 0),
+      meetings: sum('meeting'),
+      emails: sum('email'),
+      offers: sum('offer'),
+      referrals: sum('referral'),
+      notes: sum('note'),
+    };
+  }
+
+  /** Poslední aktivita u každé z firem (pro obchody „bez aktivity déle než X dní“). */
+  async lastActivityByCompany(companyIds: string[]): Promise<Map<string, Date>> {
+    const map = new Map<string, Date>();
+    if (companyIds.length === 0) return map;
+    const rows = await this.db
+      .select({ companyId: activities.companyId, at: sql<string>`max(${activities.occurredAt})` })
+      .from(activities)
+      .where(inArray(activities.companyId, companyIds))
+      .groupBy(activities.companyId);
+    for (const r of rows) map.set(r.companyId, new Date(r.at));
+    return map;
   }
 }

@@ -14,9 +14,11 @@
     "update:ares-codebooks": "tsx scripts/update-ares-codebooks.ts"
   },
   "dependencies": {
-    "@mtsales/shared": "workspace:*"
+    "@mtsales/shared": "workspace:*",
+    "web-push": "3.6.7"
   },
   "devDependencies": {
+    "@types/web-push": "3.6.4",
     "tsx": "^4.23.15",
     "vitest": "^5.1.1"
   }

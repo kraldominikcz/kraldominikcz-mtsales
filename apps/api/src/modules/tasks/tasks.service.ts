@@ -1,5 +1,5 @@
 import { TRPCError } from '@trpc/server';
-import { and, asc, eq, inArray, lt, lte, ne, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull, isNull, lt, lte, ne, sql } from 'drizzle-orm';
 import { companies, deals, pipelineStages, tasks, users } from '@mtsales/db';
 import { addDays, isOverdue, toPragueDate } from '@mtsales/domain';
 import { cs, NEXT_STEP_REQUIRED, type NextStepInput, type TaskDto } from '@mtsales/shared';
@@ -233,5 +233,39 @@ export class TasksService {
       .update(tasks)
       .set({ assigneeId: toUserId })
       .where(and(eq(tasks.companyId, companyId), eq(tasks.assigneeId, fromUserId), eq(tasks.status, 'open')));
+  }
+
+  // ---------------------------------------------------------------- plánovač (eskalace, připomínky)
+
+  /** Otevřené úkoly po termínu, které ještě nebyly eskalované (aktivních uživatelů). */
+  async escalationCandidates() {
+    return this.db
+      .select({ id: tasks.id, title: tasks.title, dueDate: tasks.dueDate, assigneeId: tasks.assigneeId, companyId: tasks.companyId, dealId: tasks.dealId, assigneeName: users.name, companyName: companies.name })
+      .from(tasks)
+      .innerJoin(users, eq(users.id, tasks.assigneeId))
+      .leftJoin(companies, eq(companies.id, tasks.companyId))
+      .where(and(eq(tasks.status, 'open'), isNull(tasks.escalatedAt), lt(tasks.dueDate, this.today()), eq(users.isActive, true)));
+  }
+
+  async markEscalated(id: string, at: Date) {
+    await this.db.update(tasks).set({ escalatedAt: at }).where(eq(tasks.id, id));
+  }
+
+  /** Eskalované otevřené úkoly daných lidí – do přehledu manažera. */
+  escalatedOpen(assigneeIds: string[]): Promise<TaskDto[]> {
+    if (assigneeIds.length === 0) return Promise.resolve([]);
+    return this.query(and(eq(tasks.status, 'open'), isNotNull(tasks.escalatedAt), inArray(tasks.assigneeId, assigneeIds)), 50);
+  }
+
+  /** Dnešní úkoly s časem bez připomínky. */
+  reminderCandidates() {
+    return this.db
+      .select()
+      .from(tasks)
+      .where(and(eq(tasks.status, 'open'), eq(tasks.dueDate, this.today()), isNotNull(tasks.dueTime), isNull(tasks.remindedAt)));
+  }
+
+  async markReminded(id: string, at: Date) {
+    await this.db.update(tasks).set({ remindedAt: at }).where(eq(tasks.id, id));
   }
 }

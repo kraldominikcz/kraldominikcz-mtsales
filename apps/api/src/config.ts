@@ -24,6 +24,33 @@ const schema = z.object({
   /** Volitelně jiná adresa ARES (testovací prostředí). */
   ARES_BASE_URL: z.string().url().optional(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+  /** Veřejná adresa aplikace – odkazy v e-mailech (např. https://app.managetogether.cz). */
+  APP_PUBLIC_URL: z.string().url().default('http://localhost:5173'),
+  /** Web push (VAPID). Bez klíčů zůstanou upozornění v aplikaci a v e-mailu. Klíče: `pnpm --filter @mtsales/api vapid:generate`. */
+  VAPID_PUBLIC_KEY: z.string().optional(),
+  VAPID_PRIVATE_KEY: z.string().optional(),
+  VAPID_SUBJECT: z.string().default('mailto:admin@localhost'),
+  /** E-mail: `none` = neodesílat (dokud není Microsoft 365), `graph` = Microsoft Graph ze sdílené schránky. */
+  MAIL_PROVIDER: z.enum(['none', 'graph']).default('none'),
+  GRAPH_TENANT_ID: z.string().optional(),
+  GRAPH_CLIENT_ID: z.string().optional(),
+  GRAPH_CLIENT_SECRET: z.string().optional(),
+  /** Odesílající schránka systémových e-mailů, např. mtsales@managetogether.cz */
+  MAIL_FROM: z.string().email().optional(),
+  /** Plánovač úloh (přehledy, eskalace, připomínky) běží v tomto procesu. */
+  SCHEDULER_ENABLED: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((v) => v === 'true'),
+}).superRefine((c, ctx) => {
+  if (c.MAIL_PROVIDER === 'graph') {
+    for (const key of ['GRAPH_TENANT_ID', 'GRAPH_CLIENT_ID', 'GRAPH_CLIENT_SECRET', 'MAIL_FROM'] as const) {
+      if (!c[key]) ctx.addIssue({ code: 'custom', path: [key], message: 'povinné pro MAIL_PROVIDER=graph' });
+    }
+  }
+  if (Boolean(c.VAPID_PUBLIC_KEY) !== Boolean(c.VAPID_PRIVATE_KEY)) {
+    ctx.addIssue({ code: 'custom', path: ['VAPID_PRIVATE_KEY'], message: 'zadejte oba klíče VAPID, nebo žádný' });
+  }
 });
 
 export type Config = z.infer<typeof schema>;

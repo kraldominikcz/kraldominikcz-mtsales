@@ -7,6 +7,8 @@ import { TokenService } from '../lib/tokens';
 import { totp } from '../lib/totp';
 import { appRouter } from '../router';
 import { FakeRegistry } from './fakeRegistry';
+import { FakeMail, FakePush } from './fakeNotify';
+import { createScheduler } from '../modules/scheduler/jobs';
 import { createServices } from '../services';
 import type { ClientKind, RequestContext } from '../trpc/context';
 
@@ -21,6 +23,10 @@ export const testConfig: Config = {
   JWT_SECRET: 'test-secret-test-secret-test-secret-1234',
   APP_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'),
   APP_ORIGINS: 'http://localhost:8081',
+  APP_PUBLIC_URL: 'http://localhost:5173',
+  VAPID_SUBJECT: 'mailto:test@example.test',
+  MAIL_PROVIDER: 'none',
+  SCHEDULER_ENABLED: false,
   COOKIE_SECURE: false,
   LOG_LEVEL: 'silent',
   WEBAUTHN_RP_ID: 'localhost',
@@ -56,18 +62,23 @@ export async function createHarness() {
   }
   const { db, close } = createDb(TEST_DB_URL, { max: 3 });
   await db.execute(
-    sql`TRUNCATE audit_events, activity_targets, tasks, activities, deal_stage_history, deal_items, deals, services, contacts, company_shareholders, company_persons, companies, passkeys, sessions, recovery_codes, user_roles, users RESTART IDENTITY CASCADE`,
+    sql`TRUNCATE job_runs, digest_runs, notifications, push_subscriptions, notification_prefs, call_attempts, discipline_snapshots, audit_events, activity_targets, tasks, activities, deal_stage_history, deal_items, deals, services, contacts, company_shareholders, company_persons, companies, passkeys, sessions, recovery_codes, user_roles, users RESTART IDENTITY CASCADE`,
   );
   const clock = new Clock();
   const registry = new FakeRegistry();
+  const mail = new FakeMail();
+  const push = new FakePush();
   const deps: AppDeps = {
     db: db as Db,
     config: testConfig,
     tokens: new TokenService(testConfig.JWT_SECRET, clock.now),
     now: clock.now,
     registry,
+    mail,
+    push,
   };
   const services = createServices(deps);
+  const scheduler = createScheduler(deps, services, { info: () => {}, error: () => {} });
 
   async function caller(options: { client?: ClientKind; accessToken?: string; jar?: CookieJar } = {}) {
     const jar = options.jar ?? new CookieJar();
@@ -112,7 +123,7 @@ export async function createHarness() {
     return { user, email, password, secret: setup.secret, ...confirmed };
   }
 
-  return { db, deps, services, clock, registry, caller, onboardUser, close };
+  return { db, deps, services, clock, registry, mail, push, scheduler, caller, onboardUser, close };
 }
 
 export type Harness = Awaited<ReturnType<typeof createHarness>>;

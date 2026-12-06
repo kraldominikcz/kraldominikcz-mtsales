@@ -6,3 +6,6 @@ export * from './pipeline';
 export * from './activities';
 export * from './tasks';
 export * from './settings';
+export * from './notifications';
+export * from './calls';
+export * from './discipline';

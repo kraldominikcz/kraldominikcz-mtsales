@@ -6,6 +6,7 @@ import { sql } from 'drizzle-orm';
 import Fastify from 'fastify';
 import type { AppDeps } from './deps';
 import { appRouter, type AppRouter } from './router';
+import { createScheduler } from './modules/scheduler/jobs';
 import { createServices } from './services';
 import type { RequestContext } from './trpc/context';
 
@@ -81,5 +82,6 @@ export async function buildServer(deps: AppDeps) {
     } satisfies FastifyTRPCPluginOptions<AppRouter>['trpcOptions'],
   });
 
-  return { app, services };
+  const scheduler = createScheduler(deps, services, app.log);
+  return { app, services, scheduler };
 }
