@@ -258,6 +258,7 @@ Na Mac Mini to jde pustit stejně.
 | 1b | firmy + kontakty + ARES + viditelnost + propojení, evidence služeb | založíš firmu z IČO, přidáš SIM |
 | 1c | pipeline (kanban + seznam, nastavitelné fáze), aktivity, úkoly, pravidla disciplíny | zkusíš posunout obchod bez aktivity |
 | 1d | notifikace (web push + e-mail), přehledy, eskalace, volání + formulář po hovoru, PWA instalace | iPhone (aplikace na ploše): zavoláš, vrátíš se, zapíšeš |
+| 1e | přehledy a grafy za den / týden / měsíc / čtvrtletí / rok (SPEC 6.12.1), finanční cíl | otevřeš Přehledy, přepneš období, porovnáš s minulým |
 
 ## 13. Rozhodnutí (ADR log)
 

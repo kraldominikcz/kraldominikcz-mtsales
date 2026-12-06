@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Verze specifikace | 1.8 (návrh přehledů a grafů podle období – čeká na OK) |
+| Verze specifikace | 1.9 (schváleny přehledy a grafy – krok 1e) |
 | Stav | Schváleno – architektura, pravidla disciplíny, automatické follow-upy |
 | Vlastník | manageTOGETHER s.r.o. |
 
@@ -405,7 +405,7 @@ Patří do **fáze 3**, kterou to zvětší odhadem o třetinu.
 - Týdenní automatický report pro manažera.
 - Export do Excelu a PDF.
 
-### 6.12.1 Přehledy a grafy podle období (NÁVRH – čeká na OK, Q48–Q51)
+### 6.12.1 Přehledy a grafy podle období (schváleno – Q48–Q51)
 Požadavek zadavatele (2026-12-06): grafy a měření **za den, týden, měsíc, čtvrtletí a rok**.
 Část reportů z fáze 5 tím přesouváme dopředu – vše, co jde spočítat z dat, která už aplikace má.
 
@@ -449,7 +449,7 @@ export do Excelu a PDF (5), automatický týdenní report e-mailem (1d / 5).
   Grafy přes knihovnu `@mantine/charts` (stejná rodina jako současné UI, verze 9.8.2).
 - *Odhad:* **~4 pracovní dny** (období a cíle 1 den, API 1 den, stránka a grafy 1,5 dne, testy a ladění na
   telefonu 0,5 dne). Graf skóre v čase se naplní až po kroku 1d.
-- *Zařazení (Q51, návrh):* **krok 1e hned po 1d** – 1d přidá plánovač (denní snímky skóre) a ranní/večerní
+- *Zařazení (Q51, schváleno):* **krok 1e hned po 1d** – 1d přidá plánovač (denní snímky skóre) a ranní/večerní
   přehledy, které použijí stejné výpočty období.
 
 ### 6.13 Napojení na stávající CRM / backoffice
@@ -511,7 +511,7 @@ manageTOGETHER s.r.o. Formuláře šablony zatím nikam neodesílají – napoj�
 
 | # | Fáze | Obsah | Stav |
 |---|---|---|---|
-| 1 | Základ | přihlášení, role, zákazníci, ARES, evidence služeb, pipeline, úkoly, notifikace, volání | probíhá – 1a, 1b a 1c hotovo, další 1d |
+| 1 | Základ | přihlášení, role, zákazníci, ARES, evidence služeb, pipeline, úkoly, notifikace, volání, přehledy a grafy (1e) | probíhá – 1a, 1b a 1c hotovo, probíhá 1d, pak 1e |
 | 2 | Retence | konce závazků + upsell tipy | čeká |
 | 3 | E-mail a nabídky | PDF, e-podpis | čeká |
 | 4 | Dokumenty | vytěžování, srovnávací kalkulačka | čeká |
@@ -570,10 +570,10 @@ manageTOGETHER s.r.o. Formuláře šablony zatím nikam neodesílají – napoj�
 | Q35 | Testovací verze na internetu (cloud, HTTPS)? | **Ano** – potřeba účet Hetzner (zadavatel) a doména. |
 | Q36 | Doména pro aplikaci: `app.<doména>` a `test.<doména>` – vlastníte `managetogether.cz`? | Návrh přijat; ověřit, že doménu vlastníte a máte přístup k DNS. |
 | Q37 | Ikona aplikace – varianta A/B/C/D? | – Barvy převzaty z loga manageTOGETHER (červená `#E60000`, šedá `#C1C1C1`); ikona zatím dočasná červená „mt SALES“. |
-| Q48 | Přehledy (6.12.1): aktivity a skóre vidí všichni, peníze jen vlastník a manažeři? | – návrh: ano |
-| Q49 | Přehledy: porovnávat s minulým obdobím i se stejným obdobím loni? | – návrh: obojí |
-| Q50 | Přehledy: cíle za měsíc/čtvrtletí/rok odvodit z týdenních? Chcete navíc finanční cíl (hodnota vyhraných obchodů za měsíc)? | – návrh: odvodit; finanční cíl přidat |
-| Q51 | Přehledy: kdy? | – návrh: krok 1e hned po 1d |
+| Q48 | Přehledy (6.12.1): aktivity a skóre vidí všichni, peníze jen vlastník a manažeři? | **Ano.** |
+| Q49 | Přehledy: porovnávat s minulým obdobím i se stejným obdobím loni? | **Obojí.** |
+| Q50 | Přehledy: cíle za měsíc/čtvrtletí/rok odvodit z týdenních? Chcete navíc finanční cíl (hodnota vyhraných obchodů za měsíc)? | **Odvodit z týdenních; finanční cíl (měsíční hodnota vyhraných obchodů na obchodníka) přidat.** |
+| Q51 | Přehledy: kdy? | **Krok 1e hned po 1d.** |
 
 ## 10. Podklady od zadavatele
 
@@ -597,6 +597,7 @@ Všechny podklady (ceníky, vzory, provize, TV programy, loga, manuály, reporty
 | Datum | Verze | Změna |
 |---|---|---|
 | 2026-11-23 | 0.1 | Výchozí zadání |
+| 2026-12-06 | 1.9 | Schváleno 6.12.1 přehledy a grafy (Q48–Q51) včetně finančního cíle; zařazeno jako krok 1e |
 | 2026-12-06 | 1.8 | Návrh 6.12.1: přehledy a grafy za den / týden / měsíc / čtvrtletí / rok (Q48–Q51) |
 | 2026-12-06 | 1.7 | Krok 1c hotov; upřesněno, jak se počítá skóre disciplíny a jak jsou postavená pravidla 6.4.1 (bez změny zadání) |
 | 2026-12-05 | 1.6 | Schváleno: weby obchodníků (Q44–Q47), osobní domény ve vlastnictví firmy s jedním M365 (Q41, Q43); tvar adresy – doporučení (Q42) |
