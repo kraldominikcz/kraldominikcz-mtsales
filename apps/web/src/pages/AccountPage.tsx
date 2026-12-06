@@ -1,5 +1,6 @@
 import { Button, Card, Center, Loader, Stack, Text, Title } from '@mantine/core';
 import { cs, ROLE_LABELS } from '@mtsales/shared';
+import { InstallCard, NotificationsCard } from '../components/NotificationsCard';
 import { PasskeysCard } from '../components/PasskeysCard';
 import { session } from '../lib/session';
 import { useNavigate } from 'react-router';
@@ -24,6 +25,8 @@ export function AccountPage() {
         <Text c="dimmed">{me.email}</Text>
         <Text c="dimmed">{me.roles.map((r) => ROLE_LABELS[r]).join(' · ')}</Text>
       </Card>
+      <NotificationsCard />
+      <InstallCard />
       <PasskeysCard />
       {can('settings.manage') && (
         <Button variant="default" onClick={() => navigate('/nastaveni')}>

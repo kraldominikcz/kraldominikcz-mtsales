@@ -9,6 +9,7 @@ import { CompanyPage } from './pages/customers/CompanyPage';
 import { CustomersPage } from './pages/customers/CustomersPage';
 import { DealPage } from './pages/deals/DealPage';
 import { DealsPage } from './pages/deals/DealsPage';
+import { DigestPage } from './pages/DigestPage';
 import { LoginPage } from './pages/LoginPage';
 import { MyDayPage } from './pages/MyDayPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -48,6 +49,7 @@ const router = createBrowserRouter([
           { path: '/tym', element: <TeamPage /> },
           { path: '/nastaveni', element: <SettingsPage /> },
           { path: '/ucet', element: <AccountPage /> },
+          { path: '/prehled/:id', element: <DigestPage /> },
         ],
       },
     ],

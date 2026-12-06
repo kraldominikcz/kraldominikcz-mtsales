@@ -4,9 +4,9 @@
  * - NIKDY neukládá odpovědi API (/api) – obsahují osobní údaje.
  * - HTML: nejdřív síť (vždy aktuální verze), bez sítě poslední uložená.
  * - /assets/*: soubory s otiskem v názvu, bezpečně z mezipaměti.
- * Později: web push notifikace (krok 1d).
+ * - Web push (krok 1d): zobrazí upozornění; zpráva neobsahuje osobní údaje, podrobnosti jsou až v aplikaci.
  */
-const CACHE = 'mtsales-static-v1';
+const CACHE = 'mtsales-static-v2';
 
 self.addEventListener('install', () => self.skipWaiting());
 
@@ -53,4 +53,35 @@ self.addEventListener('fetch', (event) => {
       ),
     );
   }
+});
+
+self.addEventListener('push', (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = {};
+  }
+  const title = data.title || 'mtSALES';
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: data.body || '',
+      tag: data.tag || undefined,
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
+      data: { url: typeof data.url === 'string' && data.url.startsWith('/') ? data.url : '/' },
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || '/';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+      const open = windows.find((w) => new URL(w.url).origin === self.location.origin);
+      if (open) return open.focus().then((w) => (w && 'navigate' in w ? w.navigate(url) : undefined));
+      return self.clients.openWindow(url);
+    }),
+  );
 });

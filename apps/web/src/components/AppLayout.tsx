@@ -3,7 +3,9 @@ import { useMediaQuery } from '@mantine/hooks';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { cs } from '@mtsales/shared';
 import { useMe } from '../lib/useMe';
+import { AfterCallPrompt } from './AfterCallPrompt';
 import { Logo } from './Logo';
+import { NotificationBell } from './NotificationBell';
 
 const NAV = [
   { to: '/', label: cs.nav.myDay },
@@ -33,8 +35,9 @@ export function AppLayout() {
       styles={{ main: { background: 'var(--mantine-color-gray-0)' } }}
     >
       <AppShell.Header px="md">
-        <Group h="100%">
+        <Group h="100%" justify="space-between">
           <Logo />
+          <NotificationBell />
         </Group>
       </AppShell.Header>
 
@@ -55,6 +58,7 @@ export function AppLayout() {
         <div style={{ maxWidth: 1100, margin: '0 auto' }}>
           <Outlet />
         </div>
+        <AfterCallPrompt />
       </AppShell.Main>
 
       {mobile && (

@@ -32,6 +32,7 @@ import {
   type RelationType,
   type ServiceDto,
 } from '@mtsales/shared';
+import { CallLink } from '../../components/CallLink';
 import { commitmentBadge, formatCzk, formatDate, formatPhone } from '../../lib/format';
 import { errorMessage, useTRPC } from '../../lib/trpc';
 import { useMe } from '../../lib/useMe';
@@ -301,7 +302,7 @@ function CompanyContactsCard({ company: c, onChanged }: { company: CompanyDetail
               </Anchor>
             )}
           </Field>
-          <Field label="Telefon">{c.phone && <Anchor href={`tel:${c.phone}`}>{formatPhone(c.phone)}</Anchor>}</Field>
+          <Field label="Telefon">{c.phone && <CallLink phone={c.phone} companyId={c.id} canLog={c.canEdit} />}</Field>
           <Field label="E-mail">{c.email && <Anchor href={`mailto:${c.email}`}>{c.email}</Anchor>}</Field>
         </SimpleGrid>
       </Card>
@@ -384,11 +385,7 @@ function ContactsTab({ company: c, onChanged }: { company: CompanyDetail; onChan
                 {ct.position}
               </Text>
             )}
-            {ct.phone && (
-              <Anchor href={`tel:${ct.phone}`} size="sm">
-                {formatPhone(ct.phone)}
-              </Anchor>
-            )}
+            {ct.phone && <CallLink phone={ct.phone} companyId={c.id} contactId={ct.id} canLog={c.canEdit} size="sm" />}
             {ct.email && (
               <Anchor href={`mailto:${ct.email}`} size="sm">
                 {ct.email}

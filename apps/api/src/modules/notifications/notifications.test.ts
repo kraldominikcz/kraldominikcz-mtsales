@@ -126,8 +126,10 @@ describe('volání a nezapsané hovory', () => {
     expect(await err(b.calls.dismiss({ id }))).toContain('NOT_FOUND');
     expect(await err(a.activities.create({ type: 'meeting', companyId, callAttemptId: id }))).toContain('BAD_REQUEST');
 
+    expect(await a.notifications.unreadCount()).toBe(1);
     await a.activities.create({ type: 'call', companyId, outcome: 'reached', durationMin: 4, callAttemptId: id });
     expect(await a.calls.pending()).toHaveLength(0);
+    expect(await a.notifications.unreadCount()).toBe(0); // připomínka zhasne
     const after = await a.discipline.myDay();
     expect(after.unloggedCalls).toHaveLength(0);
     expect(after.discipline.parts.calls).toBe(100);

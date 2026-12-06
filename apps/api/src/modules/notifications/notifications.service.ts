@@ -138,6 +138,14 @@ export class NotificationsService {
     return { ok: true as const };
   }
 
+  /** Vyřešená věc (např. zapsaný hovor) – její upozornění už nemá svítit jako nepřečtené. */
+  async markReadByKey(dedupeKey: string) {
+    await this.db
+      .update(notifications)
+      .set({ readAt: this.deps.now() })
+      .where(and(eq(notifications.dedupeKey, dedupeKey), isNull(notifications.readAt)));
+  }
+
   // ---------------------------------------------------------------- nastavení a zařízení
 
   async setup(user: AuthUser): Promise<NotificationSetupDto> {
@@ -151,6 +159,7 @@ export class NotificationsService {
       devices: devices.map((d) => ({
         id: d.id,
         label: d.label,
+        endpoint: d.endpoint,
         createdAt: d.createdAt.toISOString(),
         lastSuccessAt: d.lastSuccessAt?.toISOString() ?? null,
       })),

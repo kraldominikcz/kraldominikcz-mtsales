@@ -97,6 +97,7 @@ export class CallsService {
       .update(callAttempts)
       .set({ status: 'logged', activityId, resolvedAt: this.deps.now() })
       .where(eq(callAttempts.id, attemptId));
+    await this.notifications.markReadByKey(`call:${attemptId}`);
   };
 
   /** Omylem kliknuté číslo / hovor, který se neuskutečnil. */
@@ -104,6 +105,7 @@ export class CallsService {
     const row = await this.own(user, id);
     if (row.status !== 'pending') return { ok: true as const };
     await this.db.update(callAttempts).set({ status: 'dismissed', resolvedAt: this.deps.now() }).where(eq(callAttempts.id, id));
+    await this.notifications.markReadByKey(`call:${id}`);
     await this.audit.record({ actorUserId: user.id, action: 'call.dismiss', entityType: 'call_attempt', entityId: id });
     return { ok: true as const };
   }

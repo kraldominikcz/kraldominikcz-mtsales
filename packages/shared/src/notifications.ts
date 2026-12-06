@@ -28,6 +28,8 @@ export const pushUnsubscribeInput = z.object({ endpoint: z.url().max(2000) });
 export interface PushDeviceDto {
   id: string;
   label: string | null;
+  /** Adresa odběru – jen pro poznání „tohoto zařízení“ v prohlížeči vlastníka. */
+  endpoint: string;
   createdAt: string;
   lastSuccessAt: string | null;
 }

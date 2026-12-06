@@ -1,4 +1,4 @@
-import { Alert, Button, Checkbox, Group, Modal, NumberInput, SegmentedControl, Select, SimpleGrid, Stack, Textarea, TextInput } from '@mantine/core';
+import { Alert, Button, Checkbox, Group, Modal, NumberInput, SegmentedControl, Select, SimpleGrid, Stack, Text, Textarea, TextInput } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -13,8 +13,17 @@ const localNow = () => {
   return d.toISOString().slice(0, 16);
 };
 
+/** Hovor po kliknutí na číslo: předvyplní formulář a propojí zápis s pokusem o hovor (SPEC 6.6). */
+export interface CallPrefill {
+  attemptId: string | null;
+  contactId: string | null;
+  durationMin: number | null;
+  /** „Nevolal(a) jsem“ – zahodí pokus o hovor. */
+  onDismiss?: () => void;
+}
+
 /** Zápis aktivity (hovor, schůzka…) s volitelným dalším krokem. */
-export function ActivityForm(props: { companyId: string; dealId?: string; onClose: () => void }) {
+export function ActivityForm(props: { companyId: string; dealId?: string; call?: CallPrefill; title?: string; onClose: () => void }) {
   const trpc = useTRPC();
   const qc = useQueryClient();
   const mobile = useMediaQuery('(max-width: 48em)');
@@ -22,10 +31,10 @@ export function ActivityForm(props: { companyId: string; dealId?: string; onClos
   const deals = useQuery(trpc.pipeline.list.queryOptions({ scope: 'all', companyId: props.companyId }));
   const [type, setType] = useState<ActivityType>('call');
   const [when, setWhen] = useState(localNow());
-  const [duration, setDuration] = useState<number | string>('');
+  const [duration, setDuration] = useState<number | string>(props.call?.durationMin ?? '');
   const [outcome, setOutcome] = useState<string | null>('reached');
   const [note, setNote] = useState('');
-  const [contactId, setContactId] = useState<string | null>(null);
+  const [contactId, setContactId] = useState<string | null>(props.call?.contactId ?? null);
   const [dealId, setDealId] = useState<string | null>(props.dealId ?? null);
   const [planNext, setPlanNext] = useState(false);
   const [next, setNext] = useState(defaultNextStep());
@@ -51,11 +60,18 @@ export function ActivityForm(props: { companyId: string; dealId?: string; onClos
       outcome: type === 'call' ? (outcome as (typeof CALL_OUTCOMES)[number]) : null,
       note,
       nextStep: planNext ? nextStepPayload(next) : undefined,
+      callAttemptId: props.call?.attemptId && type === 'call' ? props.call.attemptId : undefined,
     });
 
   return (
-    <Modal opened onClose={props.onClose} title={cs.activities.log} fullScreen={mobile} size="lg">
+    <Modal opened onClose={props.onClose} title={props.title ?? cs.activities.log} fullScreen={mobile} size="lg">
       <Stack>
+        {props.call && company.data && (
+          <Text fw={600} data-testid="call-company">
+            {company.data.name}
+          </Text>
+        )}
+        {!props.call && (
         <SegmentedControl
           value={type}
           onChange={(v) => setType(v as ActivityType)}
@@ -63,6 +79,7 @@ export function ActivityForm(props: { companyId: string; dealId?: string; onClos
           fullWidth
           orientation={mobile ? 'vertical' : 'horizontal'}
         />
+        )}
         <SimpleGrid cols={{ base: 1, sm: 2 }}>
           <TextInput label={cs.activities.when} type="datetime-local" value={when} onChange={(e) => setWhen(e.currentTarget.value)} />
           {(type === 'call' || type === 'meeting') && (
@@ -96,8 +113,13 @@ export function ActivityForm(props: { companyId: string; dealId?: string; onClos
         {planNext && <NextStepFields value={next} onChange={setNext} />}
         {create.error && <Alert color="red">{errorMessage(create.error)}</Alert>}
         <Group justify="flex-end">
+          {props.call?.onDismiss && (
+            <Button variant="subtle" color="gray" onClick={props.call.onDismiss} mr="auto">
+              {cs.calls.dismiss}
+            </Button>
+          )}
           <Button variant="default" onClick={props.onClose}>
-            {cs.common.cancel}
+            {props.call ? cs.calls.later : cs.common.cancel}
           </Button>
           <Button onClick={save} loading={create.isPending} disabled={planNext && !nextStepValid(next)}>
             {cs.common.save}
